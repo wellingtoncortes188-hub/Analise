@@ -3601,6 +3601,40 @@ html.bd-on #bd_trava[aria-pressed="true"],html.bd-on #tool_eye[aria-pressed="tru
 .rd-c:hover{background:rgba(var(--ink-rgb,0,0,0),.08)}
 @media (prefers-reduced-motion:reduce){.rd-roda,.rd-fundo{animation:none}}
 </style>
+<style>/* n31 — aulas da Comunidade VIP (player do Bunny Stream e cadastro do dono) */
+.cv-aulas-l li[data-aula]{cursor:pointer;transition:border-color .15s,background .15s}
+.cv-aulas-l li[data-aula]:hover{border-color:var(--cv-ouro)}
+.cv-aulas-l li[data-aula]:focus-visible{outline:2px solid var(--cv-ouro);outline-offset:2px}
+.cv-aulas-l li>div{flex:1;min-width:0}
+.cv-play{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;background:var(--cv-ouro);color:#1a1405;font-size:12px}
+.av-ed{flex:none;width:32px;height:32px;border:1px solid var(--cv-bd);border-radius:8px;background:none;color:var(--cv-ink);cursor:pointer;font-size:15px}
+.cv-aulas-adm{margin-left:auto}
+.av-nova{min-height:34px;padding:0 14px;border:1px dashed var(--cv-ouro);border-radius:999px;background:none;color:var(--cv-ouro);font:inherit;font-weight:700;cursor:pointer}
+.av-fundo{position:absolute;inset:0;z-index:320;display:grid;place-items:center;padding:14px;background:rgba(0,0,0,.72);animation:avIn .15s ease-out}
+@keyframes avIn{from{opacity:0}to{opacity:1}}
+.av-card{width:min(1000px,100%);max-height:calc(100% - 8px);overflow:auto;border-radius:14px;background:var(--cv-card);color:var(--cv-ink);
+  border:1px solid var(--cv-bd);box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.av-topo{display:flex;align-items:center;gap:10px;padding:12px 14px}
+.av-topo b{flex:1;min-width:0;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.av-x{flex:none;width:34px;height:34px;border:0;border-radius:50%;background:var(--cv-card2);color:var(--cv-ink);cursor:pointer}
+.av-video{position:relative;aspect-ratio:16/9;background:#000;display:grid;place-items:center}
+.av-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.av-video .av-msg{color:#ddd;padding:0 20px;text-align:center}
+.av-desc{margin:0;padding:12px 16px 16px;color:var(--cv-mut);font-size:14px;line-height:1.5;white-space:pre-wrap}
+.av-form{width:min(520px,100%);padding:0 0 16px}
+.av-form label{display:grid;gap:6px;margin:0 16px 12px;font-size:13px;font-weight:600}
+.av-form input:not([type=checkbox]),.av-form textarea{width:100%;min-height:40px;padding:8px 10px;border:1px solid var(--cv-bd);border-radius:9px;
+  background:var(--cv-card2);color:var(--cv-ink);font:inherit;font-weight:500;box-sizing:border-box}
+.av-form small{color:var(--cv-mut);font-weight:500;line-height:1.4}
+.av-duo{display:grid;grid-template-columns:1fr 110px}
+.av-duo label:last-child{margin-left:0}
+.av-form .av-ck{display:flex;align-items:center;gap:8px}
+.av-form .av-msg{margin:0 16px 10px;min-height:1.2em;color:var(--cv-mut);font-size:13px}
+.av-bts{display:flex;justify-content:space-between;gap:10px;margin:0 16px}
+.av-salva{min-height:42px;padding:0 18px;border:0;border-radius:10px;background:linear-gradient(135deg,#f6d987,#d6a94d 55%,#b8862b);color:#1a1405;font:inherit;font-weight:800;cursor:pointer}
+.av-salva:disabled{opacity:.6}
+.av-apaga{min-height:42px;padding:0 14px;border:1px solid #c0392b;border-radius:10px;background:none;color:#e05a4a;font:inherit;font-weight:700;cursor:pointer}
+</style>
 </head>
 <body>
 <div class="app">
@@ -19535,16 +19569,18 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function telaModulo(id) {
     var m = acha(id);
     if (!m) { return '<p class="cv-vazio">Módulo não encontrado.</p>'; }
-    var aulas = AULAS.filter(function (a) { return a.modulo === m.nome; });
+    /* aulas do servidor (n31, vídeos no Bunny Stream); sem elas, a lista provisória de antes */
+    var srv = global.MXAulas && global.MXAulas.doModulo ? global.MXAulas.doModulo(m.id) : null;
+    var aulas = srv || AULAS.filter(function (a) { return a.modulo === m.nome; });
     return '<button type="button" class="cv-volta">‹ Voltar</button>' +
       '<div class="cv-mod-h">' + capa(m) +
       '<div><h2>' + esc(m.nome) + '</h2>' + (m.sub ? '<p>' + esc(m.sub) + '</p>' : '') +
-      '<span class="cv-tag">' + (m.aulas || 0) + ' conteúdo(s)</span>' +
+      '<span class="cv-tag">' + (srv ? srv.length : (m.aulas || 0)) + ' conteúdo(s)</span>' +
       (m.travado ? '<span class="cv-tag cv-tag-l">🔒 Bloqueado</span>' : '') + '</div></div>' +
-      '<section class="cv-sec"><div class="cv-sec-h"><h3>Conteúdos</h3></div>' +
+      '<section class="cv-sec"><div class="cv-sec-h"><h3>Conteúdos</h3><span class="cv-aulas-adm" data-mod="' + esc(m.id) + '"></span></div>' +
       (aulas.length ? '<ul class="cv-aulas-l">' + aulas.map(function (a, i) {
-        return '<li><span class="cv-n">' + (i + 1) + '</span><div><b>' + esc(a.nome) + '</b>' +
-          '<i>▶ ' + esc(a.min) + '</i></div></li>';
+        return '<li' + (a.id ? ' data-aula="' + esc(a.id) + '" tabindex="0" role="button"' : '') + '><span class="cv-n">' + (i + 1) + '</span><div><b>' + esc(a.nome) + '</b>' +
+          '<i>▶ ' + esc(a.min || 'Assistir') + '</i></div>' + (a.id ? '<span class="cv-play" aria-hidden="true">▶</span>' : '') + '</li>';
       }).join('') + '</ul>'
         : '<p class="cv-vazio">As aulas deste módulo ainda não foram publicadas aqui.</p>') +
       '</section>';
@@ -19860,7 +19896,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     });
   }
 
-  global.MXComunidade = { abre: abre, fecha: fecha, inicia: inicia };
+  global.MXComunidade = {
+    abre: abre, fecha: fecha, inicia: inicia,
+    repinta: function () { if (caixa && !caixa.hidden) { var c = caixa.querySelector('.cv-corpo'), y = c ? c.scrollTop : 0; pinta(); if (c) { c.scrollTop = y; } } },
+    vista: function () { return vista; },
+    modulos: function () { var t = TRILHAS.concat(BASE); PRODUTOS.forEach(function (p) { t = t.concat(p.modulos); }); return t.map(function (m) { return { id: m.id, nome: m.nome }; }); }
+  };
 
   if (doc.readyState === 'loading') {
     doc.addEventListener('DOMContentLoaded', inicia);
@@ -23108,6 +23149,203 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
     liga: function () { ligado = true; try { localStorage.removeItem('mx360.roda.off'); } catch (e) {} },
     desliga: function () { ligado = false; fecha(); try { localStorage.setItem('mx360.roda.off', '1'); } catch (e) {} }
   };
+})(window);
+</script>
+<script>/* n31 — Aulas da Comunidade VIP com vídeos no Bunny Stream.
+   - A lista de aulas de cada módulo vem do servidor (tabela vip_aulas): só título, duração e ordem.
+   - Ao tocar numa aula, o servidor (função vip-aulas) confere a assinatura e devolve o player do
+     Bunny com um link assinado que vale 4 horas. Sem assinatura não existe link: copiar o
+     endereço não adianta.
+   - O dono vê "+ Aula" em cada módulo e os botões de editar/apagar em cada aula. Para cadastrar, cola
+     o código do vídeo do Bunny (ou o link do vídeo, que tem o código dentro). */
+(function (global) {
+  'use strict';
+  var doc = global.document;
+  var porModulo = null, carregando = null, tela = null, form = null;
+
+  function sb() { return global.MXServidor && global.MXServidor.ok ? global.MXServidor.sb : null; }
+  function dono() { try { return !!(global.MXEntrada && global.MXEntrada.admin()); } catch (e) { return false; } }
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function caixa() { return doc.querySelector('.cvip'); }
+
+  /* ---------- vitrine das aulas ---------- */
+  function carrega(forca) {
+    if (carregando && !forca) { return carregando; }
+    var c = sb();
+    if (!c) { return Promise.resolve(null); }
+    var pedido;
+    try { pedido = c.from('vip_aulas').select('id,modulo,ordem,titulo,descricao,duracao').order('ordem', { ascending: true }); } catch (e) { return Promise.resolve(null); }
+    carregando = Promise.resolve(pedido).then(function (r) {
+      if (r.error) { throw r.error; }
+      var m = {};
+      (r.data || []).forEach(function (a) { (m[a.modulo] = m[a.modulo] || []).push({ id: a.id, nome: a.titulo, min: a.duracao, desc: a.descricao, ordem: a.ordem }); });
+      porModulo = m;
+      if (global.MXComunidade && global.MXComunidade.repinta) { global.MXComunidade.repinta(); }
+      return m;
+    }).catch(function () { carregando = null; return null; });
+    return carregando;
+  }
+  function doModulo(id) { return porModulo && porModulo[id] && porModulo[id].length ? porModulo[id] : null; }
+
+  /* ---------- player ---------- */
+  function player(aula) {
+    var cx = caixa();
+    if (!cx) { return; }
+    fechaPlayer();
+    tela = doc.createElement('div');
+    tela.className = 'av-fundo';
+    tela.setAttribute('role', 'dialog');
+    tela.setAttribute('aria-modal', 'true');
+    tela.setAttribute('aria-label', aula.nome);
+    tela.innerHTML = '<div class="av-card"><div class="av-topo"><b>' + esc(aula.nome) + '</b>' +
+      '<button type="button" class="av-x" aria-label="Fechar">✕</button></div>' +
+      '<div class="av-video"><p class="av-msg">Carregando a aula…</p></div>' +
+      (aula.desc ? '<p class="av-desc">' + esc(aula.desc) + '</p>' : '') + '</div>';
+    cx.appendChild(tela);
+    tela.addEventListener('click', function (e) { if (e.target === tela || e.target.closest('.av-x')) { fechaPlayer(); } });
+    var c = sb(), alvo = tela.querySelector('.av-video');
+    if (!c) { alvo.innerHTML = '<p class="av-msg">Entre na plataforma com a sua conta para assistir.</p>'; return; }
+    c.functions.invoke('vip-aulas', { body: { acao: 'video', aula: aula.id } }).then(function (r) {
+      var d = r.data || {};
+      if (r.error && !d.url) {
+        var ctx = r.error.context, p = ctx && ctx.json ? ctx.json() : Promise.resolve({});
+        return p.then(function (j) { throw j || {}; }, function () { throw {}; });
+      }
+      if (!d.url) { throw d; }
+      if (!tela) { return; }
+      alvo.innerHTML = '<iframe src="' + esc(d.url) + '" loading="lazy" title="' + esc(aula.nome) + '" ' +
+        'allow="accelerometer;gyroscope;autoplay;encrypted-media;picture-in-picture;fullscreen" allowfullscreen></iframe>';
+    }).catch(function (j) {
+      if (!tela) { return; }
+      if (j && j.erro === 'assinatura') { fechaPlayer(); if (global.MXVip) { global.MXVip.assinar(); } return; }
+      alvo.innerHTML = '<p class="av-msg">' + esc((j && (j.msg || j.erro)) || 'Não deu para abrir a aula agora. Tente de novo.') + '</p>';
+    });
+  }
+  function fechaPlayer() { if (tela) { tela.remove(); tela = null; } }
+
+  /* ---------- cadastro (só o dono) ---------- */
+  function admin(acao, corpo) {
+    var c = sb();
+    if (!c) { return Promise.reject({ erro: 'Sem conexão com o servidor.' }); }
+    corpo.acao = acao;
+    return c.functions.invoke('vip-aulas', { body: corpo }).then(function (r) {
+      var d = r.data || {};
+      if (r.error) {
+        var ctx = r.error.context;
+        return (ctx && ctx.json ? ctx.json() : Promise.resolve({})).then(function (j) { throw j || {}; }, function () { throw { erro: r.error.message }; });
+      }
+      return d;
+    });
+  }
+  var cacheAdmin = null;
+  function listaAdmin() { return admin('lista', {}).then(function (d) { cacheAdmin = d.aulas || []; return cacheAdmin; }); }
+  function abreForm(modulo, aulaId) {
+    var cx = caixa();
+    if (!cx) { return; }
+    fechaForm();
+    var a = null;
+    if (aulaId && cacheAdmin) { cacheAdmin.forEach(function (x) { if (x.id === aulaId) { a = x; } }); }
+    var lista = doModulo(modulo) || [];
+    form = doc.createElement('div');
+    form.className = 'av-fundo';
+    form.setAttribute('role', 'dialog');
+    form.setAttribute('aria-modal', 'true');
+    form.innerHTML = '<form class="av-card av-form">' +
+      '<div class="av-topo"><b>' + (aulaId ? 'Editar aula' : 'Nova aula') + '</b><button type="button" class="av-x" aria-label="Fechar">✕</button></div>' +
+      '<label>Título<input name="titulo" required maxlength="140" value="' + esc(a ? a.titulo : '') + '"></label>' +
+      '<label>Vídeo no Bunny Stream<input name="video" placeholder="Cole o link do vídeo ou o Video ID" value="' + esc(a && a.vip_aulas_video ? (a.vip_aulas_video.bunny_video_id || '') : '') + '"' + (aulaId ? '' : ' required') + '>' +
+      '<small>No Bunny: Stream › sua biblioteca › clique no vídeo › copie o <b>Video ID</b> (ou o link do vídeo).</small></label>' +
+      '<div class="av-duo"><label>Duração<input name="duracao" maxlength="30" placeholder="ex.: 27 min" value="' + esc(a ? a.duracao : '') + '"></label>' +
+      '<label>Ordem<input name="ordem" type="number" min="1" max="999" value="' + (a ? a.ordem : lista.length + 1) + '"></label></div>' +
+      '<label>Descrição (opcional)<textarea name="descricao" rows="3" maxlength="2000">' + esc(a ? a.descricao : '') + '</textarea></label>' +
+      '<label class="av-ck"><input type="checkbox" name="publicado"' + (!a || a.publicado ? ' checked' : '') + '> Publicada (aparece para os alunos)</label>' +
+      '<p class="av-msg" role="status"></p>' +
+      '<div class="av-bts">' + (aulaId ? '<button type="button" class="av-apaga">Apagar aula</button>' : '<span></span>') +
+      '<button type="submit" class="av-salva">Salvar aula</button></div></form>';
+    cx.appendChild(form);
+    var f = form.querySelector('form'), msg = form.querySelector('.av-msg');
+    form.addEventListener('click', function (e) { if (e.target === form || e.target.closest('.av-x')) { fechaForm(); } });
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var bt = f.querySelector('.av-salva');
+      bt.disabled = true;
+      msg.textContent = 'Salvando…';
+      admin('salva', {
+        id: aulaId || '', modulo: modulo, titulo: f.titulo.value, video: f.video.value, duracao: f.duracao.value,
+        ordem: f.ordem.value, descricao: f.descricao.value, publicado: f.publicado.checked
+      }).then(function () {
+        fechaForm();
+        carrega(true);
+      }).catch(function (j) { bt.disabled = false; msg.textContent = (j && j.erro) || 'Não deu para salvar.'; });
+    });
+    var ap = f.querySelector('.av-apaga');
+    if (ap) {
+      ap.addEventListener('click', function () {
+        if (ap.getAttribute('data-ok') !== '1') { ap.setAttribute('data-ok', '1'); ap.textContent = 'Toque de novo para apagar'; return; }
+        admin('apaga', { id: aulaId }).then(function () { fechaForm(); carrega(true); })
+          .catch(function (j) { msg.textContent = (j && j.erro) || 'Não deu para apagar.'; });
+      });
+    }
+    setTimeout(function () { try { f.titulo.focus(); } catch (z) {} }, 30);
+  }
+  function fechaForm() { if (form) { form.remove(); form = null; } }
+
+  /* botões do dono na página do módulo */
+  function ferramentas() {
+    if (!dono()) { return; }
+    var cx = caixa(), slot = cx && cx.querySelector('.cv-aulas-adm[data-mod]');
+    if (!slot || slot.childNodes.length) { return; }
+    slot.innerHTML = '<button type="button" class="av-nova">+ Aula</button>';
+    Array.prototype.forEach.call(cx.querySelectorAll('.cv-aulas-l li[data-aula]'), function (li) {
+      if (li.querySelector('.av-ed')) { return; }
+      var b = doc.createElement('button');
+      b.type = 'button';
+      b.className = 'av-ed';
+      b.setAttribute('aria-label', 'Editar aula');
+      b.textContent = '✎';
+      li.appendChild(b);
+    });
+  }
+
+  /* ---------- cliques (a trava da assinatura, n29, passa antes) ---------- */
+  doc.addEventListener('click', function (e) {
+    var cx = caixa();
+    if (!cx || !cx.contains(e.target)) { return; }
+    var nova = e.target.closest('.av-nova');
+    if (nova) { e.preventDefault(); var mod = nova.closest('.cv-aulas-adm').getAttribute('data-mod'); listaAdmin().catch(function () {}).then(function () { abreForm(mod); }); return; }
+    var ed = e.target.closest('.av-ed');
+    if (ed) {
+      e.preventDefault();
+      e.stopPropagation();
+      var li0 = ed.closest('li[data-aula]'), mod0 = cx.querySelector('.cv-aulas-adm[data-mod]').getAttribute('data-mod');
+      listaAdmin().then(function () { abreForm(mod0, li0.getAttribute('data-aula')); }).catch(function (j) { global.alert((j && j.erro) || 'Não deu para abrir.'); });
+      return;
+    }
+    var li = e.target.closest('.cv-aulas-l li[data-aula]');
+    if (li) {
+      var id = li.getAttribute('data-aula'), aula = null;
+      Object.keys(porModulo || {}).forEach(function (k) { porModulo[k].forEach(function (a) { if (a.id === id) { aula = a; } }); });
+      if (aula) { player(aula); }
+    }
+  });
+  doc.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && (tela || form)) { e.stopPropagation(); fechaPlayer(); fechaForm(); return; }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.cv-aulas-l li[data-aula]')) { e.preventDefault(); e.target.click(); }
+  }, true);
+
+  /* quando a Comunidade abre (ou muda de tela), busca a vitrine e põe as ferramentas do dono */
+  var vigia = setInterval(function () {
+    var cx = caixa();
+    if (!cx) { return; }
+    clearInterval(vigia);
+    var corpo = cx.querySelector('.cv-corpo') || cx;
+    new global.MutationObserver(function () { ferramentas(); }).observe(corpo, { childList: true });
+    new global.MutationObserver(function () { if (!cx.hidden && !porModulo) { carrega(false); } }).observe(cx, { attributes: true, attributeFilter: ['hidden'] });
+    if (!cx.hidden) { carrega(false); }
+    ferramentas();
+  }, 400);
+
+  global.MXAulas = { doModulo: doModulo, recarrega: function () { return carrega(true); }, abre: player };
 })(window);
 </script>
 </body>
