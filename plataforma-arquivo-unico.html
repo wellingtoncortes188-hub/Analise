@@ -3744,34 +3744,44 @@ html.mo-aberto{overflow:hidden}
 .mo-mx tr:not(.g) th:nth-child(n+13){color:#a5b4fc}
 .mo-mx th.gc,.mo-mx td.gc{border-left:1px solid #22345a}
 .mo-mx th.gi,.mo-mx td.gi{border-left:1px solid #22345a}
-.mo-mx td{padding:0 8px;height:44px;text-align:center;border-bottom:1px solid rgba(34,52,90,.55);white-space:nowrap;color:#d6e0f2}
+.mo-mx td{padding:0 8px;height:58px;text-align:center;border-bottom:1px solid rgba(34,52,90,.55);white-space:nowrap;color:#d6e0f2}
 .mo-mx tbody tr{cursor:pointer;transition:background .12s}
 .mo-mx tbody tr:hover td,.mo-mx tbody tr.on td{background:rgba(59,91,160,.16)}
 .mo-mx tbody tr.sel td.sx{box-shadow:inset 3px 0 0 var(--gold)}
 .mo-mx td.sx{position:sticky;left:0;z-index:1;background:#0c1426;text-align:left;min-width:62px}
-.mo-mx td.sx b{display:block;color:#7fb2ff;font-size:12.5px}
-.mo-mx td.sx small{display:inline-block;margin-top:2px;font-size:9.5px;font-weight:800;color:#8fa1c7;background:#17233d;border-radius:4px;padding:0 5px}
+.mo-mx td.sx{min-width:86px}
+.mo-mx td.sx b{display:block;color:#7fb2ff;font-size:13.5px}
+.mo-mx td.sx sup{font-size:8.5px;color:#5d6f94;margin-left:1px}
+.mo-mx td.sx small,.mo-mx td.sx em{display:inline-block;margin:2px 3px 0 0;font-size:9px;font-weight:800;font-style:normal;color:#8fa1c7;background:#17233d;border-radius:4px;padding:0 5px;line-height:15px}
+.mo-mx td.sx em{background:#26306b;color:#c7d2fe}
+.mo-mx td.sx em.m{background:#3b2a07;color:var(--gold)}
+.mo-mx td.sx em.m:first-of-type{background:none;padding:0;margin-right:1px}
+.mo-mx .mx-at{display:inline-grid;place-items:center;width:22px;height:22px;margin-top:6px;border-radius:50%;border:1px solid rgba(34,211,238,.5);background:rgba(34,211,238,.08);color:var(--cy);cursor:pointer;font-size:12px}
+.mo-mx-cab span i{font-style:normal;color:var(--muted);font-weight:600;text-transform:none}
 .mo-mx .mx-iv{font-weight:800;color:#fff;font-size:13px}
 .mo-mx .mx-em{color:var(--gold);font-weight:700}
 .mo-mx .mx-em small{color:#8e7a4f;font-weight:600}
-.mo-mx .mx-fx{color:#c3cde2}
+.mo-mx .mx-fx{color:#c3cde2;font-size:11.5px;line-height:1.25;color:#9cc4ff}
 .mo-mx .mx-sk span{display:inline-block;min-width:44px;padding:2px 6px;border-radius:6px;font-weight:800;font-size:11px}
 .mo-mx .mx-sk .n{color:#ff8a8a;border:1px solid rgba(239,68,68,.55);background:rgba(239,68,68,.08)}
 .mo-mx .mx-sk .p{color:#6ee7a0;border:1px solid rgba(34,197,94,.55);background:rgba(34,197,94,.08)}
-.mo-mx .mx-pf b{display:inline-block;width:14px;height:14px;border-radius:50%}
+.mo-mx .mx-pf b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;color:#fff;font-size:12px;font-weight:900;line-height:1}
 .mo-mx .mx-pf b[data-r="negativo"]{background:radial-gradient(circle at 35% 35%,#ff9a9a,#e11d48);box-shadow:0 0 10px rgba(239,68,68,.7)}
 .mo-mx .mx-pf b[data-r="positivo"]{background:radial-gradient(circle at 35% 35%,#a5f3fc,#0891b2);box-shadow:0 0 10px rgba(34,211,238,.7)}
-.mo-mx .mx-b div{display:flex;align-items:center;gap:6px;justify-content:flex-end}
-.mo-mx .mx-b i{flex:none;width:46px;height:16px;border-radius:3px;background:rgba(255,255,255,.03);position:relative;overflow:hidden}
-.mo-mx .mx-b s{position:absolute;right:0;top:0;bottom:0;border-radius:3px}
-.mo-mx .mx-b s.n{background:linear-gradient(90deg,rgba(239,68,68,.35),#ef4444)}
-.mo-mx .mx-b s.p{background:linear-gradient(90deg,rgba(34,197,94,.35),#22c55e)}
-.mo-mx .mx-oi s.p{background:linear-gradient(90deg,rgba(34,211,238,.3),#22d3ee)}
-.mo-mx .mx-b span{min-width:54px;text-align:right;font-weight:700}
+.mo-mx td.mx-b{padding:0 2px}
+.mo-mx .mx-b div{position:relative;height:34px;min-width:72px;display:flex;align-items:center;justify-content:center;border-radius:3px;background:rgba(255,255,255,.025);overflow:hidden}
+.mo-mx .mx-b s{position:absolute;left:0;top:0;bottom:0}
+.mo-mx .mx-b s.n{background:linear-gradient(90deg,rgba(185,28,28,.85),rgba(239,68,68,.55))}
+.mo-mx .mx-b s.p{background:linear-gradient(90deg,rgba(21,128,61,.9),rgba(34,197,94,.55))}
+.mo-mx .mx-oi div{justify-content:flex-end;padding-right:6px;background:none;min-width:64px}
+.mo-mx .mx-oi s{width:4px!important;max-width:4px;background:#6366f1!important;border-radius:2px}
+.mo-mx .mx-b span{position:relative;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6);padding:0 4px}
 .mo-mx .mx-l span{display:inline-block;padding:2px 4px;font-weight:800}
 .mo-mx .mx-l.pi span{color:#fff;border-bottom:2px solid var(--neg)}
 .mo-mx .mx-l.hvl span{color:#c4b5fd}
-.mo-mx .mx-l.c1 span{color:#fff;border-top:2px solid var(--pos)}
+.mo-mx .mx-l.c1 span{color:#fff;border-top:3px solid var(--pos);padding-top:4px}
+.mo-mx .mx-l.pi span{border-bottom-width:3px;padding-bottom:4px;color:#ffb4b4}
+.mo-mx .mx-l.hvl span{color:#7dd3fc}
 
 /* cartão de detalhes da linha */
 .mo-card{position:fixed;z-index:95;width:290px;padding:12px;border-radius:14px;background:rgba(11,18,34,.97);border:1px solid #2a3a5e;box-shadow:0 18px 40px rgba(0,0,0,.55);backdrop-filter:blur(8px)}
@@ -24216,6 +24226,25 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
     });
     return cp && pp ? cp.iv / pp.iv - 1 : null;
   }
+  /* strikes em que a call tem delta 0,20 e a put delta −0,20 (faixa Δ20), interpolando entre os strikes */
+  function delta20(R) {
+    function acha(tipo, alvo) {
+      var ls = (R.linhas || []).filter(function (l) { return l.s.tipo === tipo; }).sort(function (a, b) { return a.s.k - b.s.k; }), i;
+      for (i = 1; i < ls.length; i++) {
+        var a = ls[i - 1], b = ls[i], da = a.g.delta - alvo, db = b.g.delta - alvo;
+        if (da === 0) { return a.s.k; }
+        if (da * db < 0) { return a.s.k + (b.s.k - a.s.k) * da / (da - db); }
+      }
+      return null;
+    }
+    return { p: acha('p', -0.2), c: acha('c', 0.2) };
+  }
+  /* vencimento mensal da B3 = 3ª sexta do mês; os outros são semanais (W = semana do mês) */
+  function tagVenc(v, mensais) {
+    var d = new Date(v + 'T12:00:00Z'), sem = Math.ceil(d.getUTCDate() / 7), sexta = d.getUTCDay() === 5;
+    if (sexta && sem === 3) { return { m: true, t: 'M' + (mensais.indexOf(v) + 1) }; }
+    return { m: false, t: 'W' + sem };
+  }
   function matriz() {
     var T = st.todas; if (!T || !T.series.length) { return null; }
     M = M || global.MXOpcoesMotor;
@@ -24230,7 +24259,7 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
       if (Ri.ivAtm > 0) { ivs.push(Ri.ivAtm); }
       var nc = niveisDe(Rc);
       return {
-        v: v, dte: Math.round(diasAte(v)), iv: Ri.ivAtm, mov: mov, skew: skewDe(Ri),
+        v: v, dte: Math.round(diasAte(v)), iv: Ri.ivAtm, mov: mov, skew: skewDe(Ri), d20: delta20(Ri),
         c: { gex: Rc.totais.gex, dGex: Rc.totais.dGex, dex: Rc.totais.dex, dDex: Rc.totais.dDex, regime: Rc.regime, pi: nc.pi, hvl: nc.hvl, c1: nc.c1 },
         i: { oiPct: oiTot ? oi / oiTot : null, gex: Ri.totais.gex, dGex: Ri.totais.dGex, dex: Ri.totais.dex, dDex: Ri.totais.dDex, regime: Ri.regime }
       };
@@ -24239,29 +24268,31 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
     ['c.gex', 'c.dGex', 'c.dex', 'c.dDex', 'i.gex', 'i.dGex', 'i.dex', 'i.dDex', 'i.oiPct'].forEach(function (k) {
       var p = k.split('.'), m = 0; linhas.forEach(function (l) { m = Math.max(m, Math.abs(l[p[0]][p[1]] || 0)); }); mx[k] = m || 1;
     });
+    var mens = linhas.map(function (l) { return l.v; }).filter(function (v) { var d = new Date(v + 'T12:00:00Z'); return d.getUTCDay() === 5 && Math.ceil(d.getUTCDate() / 7) === 3; });
+    linhas.forEach(function (l) { l.tag = tagVenc(l.v, mens); });
     return { spot: S, linhas: linhas, max: mx, ivMedia: ivs.length ? ivs.reduce(function (a, b) { return a + b; }, 0) / ivs.length : null };
   }
   function barra(v, max, txt) {
     var w = Math.min(100, Math.abs(v || 0) / max * 100);
-    return '<td class="mx-b"><div><i><s style="width:' + w.toFixed(1) + '%" class="' + ((v || 0) >= 0 ? 'p' : 'n') + '"></s></i><span>' + (txt != null ? txt : cpt(v)) + '</span></div></td>';
+    return '<td class="mx-b"><div><s style="width:' + w.toFixed(1) + '%" class="' + ((v || 0) >= 0 ? 'p' : 'n') + '"></s><span>' + (txt != null ? txt : cpt(v)) + '</span></div></td>';
   }
-  function ponto(reg) { return '<td class="mx-pf"><b data-r="' + reg + '" title="Gama ' + reg + '"></b></td>'; }
+  function ponto(reg) { return '<td class="mx-pf"><b data-r="' + reg + '" title="Gama ' + reg + '">' + (reg === 'positivo' ? '+' : '−') + '</b></td>'; }
   function lvl(v, cls) { return '<td class="mx-l ' + cls + '"><span>' + (v ? num(v) : '—') + '</span></td>'; }
   function matrizHtml() {
     var X = st.MX, S = X.spot;
-    var h = '<div class="mo-mx-cab"><span>Matriz de exposição de gama por vencimento</span><em>Toque numa linha para ver os níveis · Acumulado = este vencimento e todos os anteriores</em></div>' +
+    var h = '<div class="mo-mx-cab"><span><i>MX Opções</i> / ▦ Matriz GEX</span><em>Toque numa linha para ver os níveis · Acumulado = este vencimento e todos os anteriores</em></div>' +
       '<div class="mo-mx-w"><table class="mo-mx"><thead><tr class="g">' +
-      '<th rowspan="2" class="sx">Venc.</th><th colspan="4" class="g-iv"><span>〽 IV &amp; Skew</span></th><th colspan="8" class="g-cum"><span>Σ Acumulado</span></th><th colspan="6" class="g-iso"><span>◎ Isolado</span></th></tr><tr>' +
-      '<th title="Volatilidade implícita no dinheiro">IV</th><th title="Movimento esperado até o vencimento (1 desvio)">Mov. esp.</th><th title="Preço ± movimento esperado">Faixa ±1σ</th><th title="IV call 5% acima ÷ IV put 5% abaixo − 1">Skew C/P</th>' +
+      '<th rowspan="2" class="sx">Vencimento<br><button type="button" class="mx-at" data-a="atualiza" title="Atualizar">⟳</button></th><th colspan="4" class="g-iv"><span>〽 IV &amp; Skew</span></th><th colspan="8" class="g-cum"><span>Σ Acumulado</span></th><th colspan="6" class="g-iso"><span>◎ Isolado</span></th></tr><tr>' +
+      '<th title="Volatilidade implícita no dinheiro">IV</th><th title="Movimento esperado até o vencimento (1 desvio)">Mov. esp.</th><th title="Strikes em que a put tem delta −0,20 e a call delta +0,20">Δ20</th><th title="IV call 5% acima ÷ IV put 5% abaixo − 1">Skew C/P</th>' +
       '<th class="gc">Perfil</th><th>GEX líq.</th><th>ΔGEX</th><th>DEX</th><th>ΔDEX</th><th title="Put wall: suporte">PI</th><th title="Gamma flip (High Volatility Level)">HVL</th><th title="Call wall: resistência">C1</th>' +
       '<th class="gi">OI%</th><th>GEX líq.</th><th>ΔGEX</th><th>DEX</th><th>ΔDEX</th><th>Perfil</th></tr></thead><tbody>';
     X.linhas.forEach(function (l) {
       var sel = st.dados.vencs.length === 1 && st.dados.vencs[0] === l.v;
       h += '<tr data-v="' + l.v + '"' + (sel ? ' class="sel"' : '') + '>' +
-        '<td class="sx"><b>' + dataBR(l.v) + '</b><small>' + l.dte + 'd</small></td>' +
+        '<td class="sx"><b>' + dataBR(l.v) + '<sup>\'' + l.v.slice(2, 4) + '</sup></b><small>' + l.dte + 'd</small>' + (l.tag ? (l.tag.m ? '<em class="m">★</em>' : '') + '<em' + (l.tag.m ? ' class="m"' : '') + '>' + l.tag.t + '</em>' : '') + '</td>' +
         '<td class="mx-iv">' + (l.iv ? num(l.iv * 100, 1) : '—') + '</td>' +
         '<td class="mx-em">' + (l.mov ? '±' + pct(l.mov / S, 2) + ' <small>(±' + num(l.mov) + ')</small>' : '—') + '</td>' +
-        '<td class="mx-fx">' + (l.mov ? num(S - l.mov) + ' – ' + num(S + l.mov) : '—') + '</td>' +
+        '<td class="mx-fx">' + (l.d20 && l.d20.p && l.d20.c ? num(l.d20.p) + ' –<br>' + num(l.d20.c) : (l.mov ? num(S - l.mov) + ' –<br>' + num(S + l.mov) : '—')) + '</td>' +
         '<td class="mx-sk"><span class="' + (l.skew != null && l.skew < 0 ? 'n' : 'p') + '">' + (l.skew != null ? (l.skew >= 0 ? '+' : '') + pct(l.skew, 0) : '—') + '</span></td>' +
         ponto(l.c.regime).replace('mx-pf', 'mx-pf gc') +
         barra(l.c.gex, X.max['c.gex']) + barra(l.c.dGex, X.max['c.dGex']) + barra(l.c.dex, X.max['c.dex']) + barra(l.c.dDex, X.max['c.dDex']) +
