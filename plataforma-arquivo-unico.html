@@ -3635,6 +3635,79 @@ html.bd-on #bd_trava[aria-pressed="true"],html.bd-on #tool_eye[aria-pressed="tru
 .av-salva:disabled{opacity:.6}
 .av-apaga{min-height:42px;padding:0 14px;border:1px solid #c0392b;border-radius:10px;background:none;color:#e05a4a;font:inherit;font-weight:700;cursor:pointer}
 </style>
+<style>/* n33 — Mapa de Opções (GEX/DEX) */
+.mo{position:fixed;inset:0;z-index:90;background:var(--bg);color:var(--text);display:flex;flex-direction:column;font-size:13px}
+.mo[hidden]{display:none}
+html.mo-aberto{overflow:hidden}
+.mo-topo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--surface)}
+.mo-tit{display:flex;flex-direction:column;margin-right:6px}
+.mo-tit b{font-size:15px;letter-spacing:.01em}
+.mo-tit span{font-size:11px;color:var(--gold);font-weight:700;letter-spacing:.06em}
+.mo-sel{display:flex;flex-direction:column;gap:2px}
+.mo-sel span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.mo-sel select{height:32px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);padding:0 8px;font:inherit;min-width:120px}
+.mo-st{flex:1;min-width:160px;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.mo-st i{width:8px;height:8px;border-radius:50%;background:#13a06f;box-shadow:0 0 0 3px rgba(19,160,111,.2);animation:moPisca 1.6s infinite}
+.mo-st[data-k="e"]{color:#e2474b}
+@keyframes moPisca{50%{opacity:.35}}
+.mo-bt{height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-weight:600;cursor:pointer}
+.mo-bt:hover{border-color:var(--gold)}
+.mo-ic{width:32px;padding:0;font-size:15px}
+.mo-corpo{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+.mo-aviso{margin:0;padding:10px 12px;border-radius:10px;background:rgba(201,151,63,.12);border:1px solid rgba(201,151,63,.4);font-size:12.5px}
+.mo-aviso[hidden]{display:none}
+.mo-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.mo-k{padding:10px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;gap:2px;min-width:0;cursor:help}
+.mo-k span{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.mo-k b{font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mo-k i{font-style:normal;font-size:11px;color:var(--muted)}
+.mo-k[data-tom="pos"] b{color:#13a06f}
+.mo-k[data-tom="neg"] b{color:#e2474b}
+.mo-k[data-tom="flip"] b{color:#7c5cff}
+.mo-leitura p{margin:0;padding:10px 12px;border-left:3px solid var(--gold);background:rgba(var(--ink-rgb),.03);border-radius:0 10px 10px 0;line-height:1.55}
+.mo-abas{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
+.mo-abas button{height:auto;min-height:38px;line-height:1.2;flex-shrink:0;padding:9px 12px;border:0;background:none;color:var(--muted);font:inherit;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.mo-abas button[aria-selected="true"]{color:var(--text);border-bottom-color:var(--gold)}
+.mo-corpo>*,.mo-painel>*{flex-shrink:0}
+.mo-painel{display:flex;flex-direction:column;gap:10px;min-height:200px}
+.mo-ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between}
+.mo-chips{display:flex;flex-wrap:wrap;gap:4px}
+.mo-chips button{height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.mo-chips button[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}
+.mo-graf{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px;overflow:hidden}
+.mo-cv{display:block;width:100%}
+.mo-leg{margin:0;font-size:12px;color:var(--muted);line-height:1.5}
+.mo-c-spot{color:var(--gold)}.mo-c-flip{color:#7c5cff}.mo-c-pos{color:#13a06f}.mo-c-neg{color:#e2474b}
+.mo-vazio{margin:0;padding:24px;text-align:center;color:var(--muted)}
+.mo-dias{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.mo-dias div{padding:8px 10px;border-radius:10px;border:1px dashed var(--line);display:flex;flex-direction:column}
+.mo-dias span{font-size:10.5px;color:var(--muted);text-transform:uppercase}
+.mo-dias b{font-variant-numeric:tabular-nums}
+.mo-tbw{overflow:auto;max-height:65vh;border:1px solid var(--line);border-radius:12px}
+.mo-tb{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums}
+.mo-tb th{position:sticky;top:0;background:var(--surface);text-align:right;padding:7px 8px;font-size:10.5px;text-transform:uppercase;color:var(--muted);white-space:nowrap;border-bottom:1px solid var(--line)}
+.mo-tb td{text-align:right;padding:5px 8px;border-bottom:1px solid rgba(var(--ink-rgb),.06);white-space:nowrap}
+.mo-tb th:first-child,.mo-tb td:first-child{text-align:left}
+.mo-tb td.p{color:#13a06f}.mo-tb td.n{color:#e2474b}
+.mo-tb tr[data-m="cw"] td{background:rgba(19,160,111,.08)}
+.mo-tb tr[data-m="pw"] td{background:rgba(226,71,75,.08)}
+.mo-guia{line-height:1.55;max-width:820px}
+.mo-guia h3{margin:8px 0;font-size:14px}
+.mo-guia dt{font-weight:700;margin-top:8px}
+.mo-guia dd{margin:2px 0 0;color:var(--muted)}
+.mo-guia ul{padding-left:18px;color:var(--muted)}
+.rrail .rr-mo{font:700 17px/1 Georgia,serif;color:var(--gold)}
+@media (max-width:640px){
+  .mo-topo{padding:8px 10px;gap:6px}
+  .mo-tit span{display:none}
+  .mo-sel select{min-width:96px}
+  .mo-st{order:9;flex-basis:100%}
+  .mo-bt[data-a="grafico"]{padding:0 8px;font-size:12px}
+  .mo-corpo{padding:10px}
+  .mo-kpis{grid-template-columns:repeat(2,1fr)}
+  .mo-k b{font-size:15px}
+}
+</style>
 </head>
 <body>
 <div class="app">
@@ -23346,6 +23419,735 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
   }, 400);
 
   global.MXAulas = { doModulo: doModulo, recarrega: function () { return carrega(true); }, abre: player };
+})(window);
+</script>
+<script>/* n32 — Motor do Mapa de Opções: gregas (Black-Scholes-Merton com dividendos) e as exposições que as
+   mesas de fora usam (GEX, DEX, VEX/vanna, CEX/charm, gamma flip, paredes, max pain, PCR, movimento esperado).
+   O mesmo arquivo roda no navegador e na função do servidor (que grava as "fotos" do dia).
+
+   Convenções (as mesmas das ferramentas de GEX americanas, estilo SqueezeMetrics/SpotGamma):
+   - Gregas por opção: delta, gamma, vega, theta, vanna (dDelta/dVol), charm (quanto o delta muda por dia),
+     speed (quanto o gamma muda por R$ 1) e color (quanto o gamma muda por dia).
+   - GEX = gamma × opções em aberto × multiplicador (1 na B3) × preço² × 1%  → R$ de delta que os market makers precisam
+     comprar/vender a cada 1% de movimento. Calls entram positivas e puts negativas (supõe market maker
+     comprado em calls e vendido em puts).
+   - DEX = delta × opções em aberto × multiplicador × preço → R$ de delta das posições em aberto (calls +, puts −).
+   - VEX = vanna × opções em aberto × multiplicador × preço × 1 ponto de vol (mesmo sinal do GEX).
+   - CEX = charm × opções em aberto × multiplicador × preço → R$ de delta que muda por dia só pela passagem do tempo. */
+(function (raiz) {
+  'use strict';
+  var SQ2PI = Math.sqrt(2 * Math.PI);
+  function n(x) { return Math.exp(-0.5 * x * x) / SQ2PI; }
+  function N(x) {   /* normal acumulada (Hart/West, erro < 1e-14) */
+    var z = Math.abs(x), c;
+    if (z > 37) { c = 0; } else {
+      var e = Math.exp(-z * z / 2);
+      if (z < 7.07106781186547) {
+        var p = 3.52624965998911e-02 * z + 0.700383064443688;
+        p = p * z + 6.37396220353165; p = p * z + 33.912866078383; p = p * z + 112.079291497871;
+        p = p * z + 221.213596169931; p = p * z + 220.206867912376;
+        var q = 8.83883476483184e-02 * z + 1.75566716318264;
+        q = q * z + 16.064177579207; q = q * z + 86.7807322029461; q = q * z + 296.564248779674;
+        q = q * z + 637.333633378831; q = q * z + 793.826512519948; q = q * z + 440.413735824752;
+        c = e * p / q;
+      } else {
+        var b = z + 0.65; b = z + 4 / b; b = z + 3 / b; b = z + 2 / b; b = z + 1 / b;
+        c = e / b / 2.506628274631;
+      }
+    }
+    return x > 0 ? 1 - c : c;
+  }
+
+  /* gregas de uma opção. tipo 'c' ou 'p'; S preço; K strike; T anos; r juro; q dividendos; v vol (decimal) */
+  function gregas(tipo, S, K, T, r, q, v) {
+    T = Math.max(T, 1 / (365 * 24 * 12));   /* no mínimo 5 minutos, para não dividir por zero no vencimento */
+    v = Math.max(v, 0.01);
+    var sT = Math.sqrt(T), vs = v * sT;
+    var d1 = (Math.log(S / K) + (r - q + v * v / 2) * T) / vs, d2 = d1 - vs;
+    var eq = Math.exp(-q * T), er = Math.exp(-r * T), nd1 = n(d1), c = tipo === 'c';
+    var delta = c ? eq * N(d1) : -eq * N(-d1);
+    var gamma = eq * nd1 / (S * vs);
+    var vega = S * eq * nd1 * sT / 100;                               /* por 1 ponto de vol */
+    var theta = (c
+      ? -S * eq * nd1 * v / (2 * sT) - r * K * er * N(d2) + q * S * eq * N(d1)
+      : -S * eq * nd1 * v / (2 * sT) + r * K * er * N(-d2) - q * S * eq * N(-d1)) / 365;   /* por dia */
+    var vanna = -eq * nd1 * d2 / v / 100;                             /* delta por 1 ponto de vol */
+    var k2 = (2 * (r - q) * T - d2 * vs) / (2 * T * vs);
+    var charm = (c ? q * eq * N(d1) - eq * nd1 * k2 : -q * eq * N(-d1) - eq * nd1 * k2) / 365;   /* delta por dia */
+    var speed = -gamma / S * (d1 / vs + 1);                           /* gamma por R$ 1 */
+    var color = eq * nd1 / (2 * S * T * vs) * (2 * q * T + 1 + (2 * (r - q) * T - d2 * vs) / vs * d1) / 365;   /* gamma por dia (conferido com derivada numérica) */
+    var preco = c ? S * eq * N(d1) - K * er * N(d2) : K * er * N(-d2) - S * eq * N(-d1);
+    return { preco: preco, delta: delta, gamma: gamma, vega: vega, theta: theta, vanna: vanna, charm: charm, speed: speed, color: color, d1: d1, d2: d2 };
+  }
+
+  /* volatilidade implícita (bisseção), para conferir/completar */
+  function ivDe(tipo, S, K, T, r, q, preco) {
+    var lo = 0.01, hi = 5, i, m;
+    var intr = tipo === 'c' ? Math.max(0, S * Math.exp(-q * T) - K * Math.exp(-r * T)) : Math.max(0, K * Math.exp(-r * T) - S * Math.exp(-q * T));
+    if (!(preco > intr + 1e-6)) { return null; }
+    for (i = 0; i < 80; i++) {
+      m = (lo + hi) / 2;
+      if (gregas(tipo, S, K, T, r, q, m).preco > preco) { hi = m; } else { lo = m; }
+    }
+    return (lo + hi) / 2;
+  }
+
+  /* tempo até o vencimento em anos (dias corridos / 365), vencimento às 17h de Brasília (20h UTC) */
+  function anos(venc, agoraMs) {
+    var fim = Date.parse(venc + 'T20:00:00Z');
+    return Math.max(0, (fim - (agoraMs || Date.now())) / (365 * 864e5));
+  }
+
+  /* sorriso de volatilidade: usa as IVs que convergiram (preferindo as opções fora do dinheiro) e
+     interpola para os strikes sem negócio no dia */
+  function sorriso(series, S) {
+    var pts = [];
+    series.forEach(function (s) {
+      if (!(s.iv > 0.01 && s.iv < 5)) { return; }
+      var otm = (s.tipo === 'p' && s.k <= S) || (s.tipo === 'c' && s.k >= S);
+      pts.push({ k: s.k, iv: s.iv, w: otm ? 2 : 1 });
+    });
+    if (!pts.length) { return function () { return 0.35; }; }
+    pts.sort(function (a, b) { return a.k - b.k; });
+    var lim = [], i = 0;   /* junta strikes iguais (média ponderada) */
+    while (i < pts.length) {
+      var k = pts[i].k, sw = 0, sv = 0;
+      while (i < pts.length && Math.abs(pts[i].k - k) < 1e-9) { sw += pts[i].w; sv += pts[i].iv * pts[i].w; i++; }
+      lim.push({ k: k, iv: sv / sw });
+    }
+    return function (k) {
+      if (k <= lim[0].k) { return lim[0].iv; }
+      if (k >= lim[lim.length - 1].k) { return lim[lim.length - 1].iv; }
+      for (var j = 1; j < lim.length; j++) {
+        if (k <= lim[j].k) { var a = lim[j - 1], b = lim[j], t = (k - a.k) / (b.k - a.k); return a.iv + (b.iv - a.iv) * t; }
+      }
+      return lim[lim.length - 1].iv;
+    };
+  }
+
+  /* calcula tudo. dados = { spot, series: [{ tipo, k, venc, oi, doi, iv, mult, r, q, vol }] } */
+  function calcula(dados, opc) {
+    opc = opc || {};
+    var S = opc.spot || dados.spot, agora = opc.agora || Date.now(), porVenc = {}, linhas = [];
+    dados.series.forEach(function (s) { (porVenc[s.venc] = porVenc[s.venc] || []).push(s); });
+    var smile = {};
+    Object.keys(porVenc).forEach(function (v) { smile[v] = sorriso(porVenc[v], S); });
+    var tot = { gex: 0, dex: 0, vex: 0, cex: 0, gexC: 0, gexP: 0, oiC: 0, oiP: 0, volC: 0, volP: 0, dGex: 0, dDex: 0 };
+    var strikes = {};
+    dados.series.forEach(function (s) {
+      if (!(s.k > 0) || !(s.oi > 0 || s.doi)) { return; }
+      var T = anos(s.venc, agora);
+      if (T <= 0) { return; }
+      var v = s.iv > 0.01 && s.iv < 5 ? s.iv : smile[s.venc](s.k), L = s.mult || 1;   /* na B3 o contrato em aberto já vem em quantidade de opções (1 opção = 1 ação / 1 ponto) */
+      var g = gregas(s.tipo, S, s.k, T, s.r == null ? 0.1375 : s.r, s.q || 0, v);
+      var sinal = s.tipo === 'c' ? 1 : -1, oi = s.oi || 0, doi = s.doi || 0;
+      var gex = sinal * g.gamma * oi * L * S * S * 0.01;
+      var dex = g.delta * oi * L * S;
+      var vex = sinal * g.vanna * oi * L * S;
+      var cex = sinal * g.charm * oi * L * S;
+      var e = strikes[s.k] || (strikes[s.k] = { k: s.k, gexC: 0, gexP: 0, gex: 0, dex: 0, vex: 0, cex: 0, oiC: 0, oiP: 0, doiC: 0, doiP: 0, dGex: 0, dDex: 0, ivC: null, ivP: null });
+      e.gex += gex; e.dex += dex; e.vex += vex; e.cex += cex;
+      e.dGex += sinal * g.gamma * doi * L * S * S * 0.01;
+      e.dDex += g.delta * doi * L * S;
+      if (s.tipo === 'c') { e.gexC += gex; e.oiC += oi; e.doiC += doi; e.ivC = v; tot.gexC += gex; tot.oiC += oi; tot.volC += s.vol || 0; }
+      else { e.gexP += gex; e.oiP += oi; e.doiP += doi; e.ivP = v; tot.gexP += gex; tot.oiP += oi; tot.volP += s.vol || 0; }
+      tot.gex += gex; tot.dex += dex; tot.vex += vex; tot.cex += cex;
+      tot.dGex += sinal * g.gamma * doi * L * S * S * 0.01; tot.dDex += g.delta * doi * L * S;
+      linhas.push({ s: s, T: T, iv: v, g: g, gex: gex, dex: dex, vex: vex, cex: cex });
+    });
+    var porStrike = Object.keys(strikes).map(function (k) { return strikes[k]; }).sort(function (a, b) { return a.k - b.k; });
+
+    /* paredes: strike com mais gamma de call / de put; gamma absoluto: maior |GEX| */
+    var callWall = null, putWall = null, absG = null;
+    porStrike.forEach(function (e) {
+      if (!callWall || e.gexC > callWall.gexC) { callWall = e; }
+      if (!putWall || e.gexP < putWall.gexP) { putWall = e; }
+      if (!absG || Math.abs(e.gex) > Math.abs(absG.gex)) { absG = e; }
+    });
+
+    /* perfil do gamma: GEX total se o preço fosse para outro lugar (mesma vol, mesmo tempo) → gamma flip */
+    var perfil = [], lo = S * 0.85, hi = S * 1.15, passos = opc.passos || 120, i;
+    for (i = 0; i <= passos; i++) {
+      var Sx = lo + (hi - lo) * i / passos, gx = 0;
+      linhas.forEach(function (l) {
+        var gg = gregas(l.s.tipo, Sx, l.s.k, l.T, l.s.r == null ? 0.1375 : l.s.r, l.s.q || 0, l.iv);
+        gx += (l.s.tipo === 'c' ? 1 : -1) * gg.gamma * (l.s.oi || 0) * (l.s.mult || 1) * Sx * Sx * 0.01;
+      });
+      perfil.push({ s: Sx, gex: gx });
+    }
+    var flip = null, melhor = Infinity;
+    for (i = 1; i < perfil.length; i++) {
+      var a = perfil[i - 1], b = perfil[i];
+      if ((a.gex <= 0 && b.gex > 0) || (a.gex >= 0 && b.gex < 0)) {
+        var x = a.s + (b.s - a.s) * (0 - a.gex) / (b.gex - a.gex);
+        if (Math.abs(x - S) < melhor) { melhor = Math.abs(x - S); flip = x; }
+      }
+    }
+
+    /* max pain: preço de vencimento em que as opções em aberto pagam menos */
+    var maxPain = null, menor = Infinity;
+    porStrike.forEach(function (c) {
+      var paga = 0;
+      porStrike.forEach(function (e) { paga += e.oiC * Math.max(0, c.k - e.k) + e.oiP * Math.max(0, e.k - c.k); });
+      if (paga < menor) { menor = paga; maxPain = c.k; }
+    });
+
+    /* movimento esperado até o vencimento mais próximo: preço × IV no dinheiro × raiz(T) */
+    var prox = Object.keys(porVenc).sort()[0], mov = null;
+    if (prox) { var Tp = anos(prox, agora); mov = S * smile[prox](S) * Math.sqrt(Tp); }
+
+    return {
+      spot: S, totais: tot, porStrike: porStrike, linhas: linhas, perfil: perfil,
+      flip: flip, callWall: callWall ? callWall.k : null, putWall: putWall ? putWall.k : null, absGamma: absG ? absG.k : null,
+      maxPain: maxPain, pcrOi: tot.oiC ? tot.oiP / tot.oiC : null, pcrVol: tot.volC ? tot.volP / tot.volC : null,
+      movimento: mov, ivAtm: prox ? smile[prox](S) : null, regime: tot.gex >= 0 ? 'positivo' : 'negativo'
+    };
+  }
+
+  var API = { gregas: gregas, iv: ivDe, anos: anos, calcula: calcula, N: N };
+  if (typeof module !== 'undefined' && module.exports) { module.exports = API; }
+  raiz.MXOpcoesMotor = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>/* n33 — Mapa de Opções (GEX/DEX) dentro da plataforma.
+   Abre pelo menu (≡ › Mapa de Opções) ou pelo botão Γ da barra da direita.
+   - Dados: função "opcoes" do servidor (brapi Pro: contratos em aberto, IV do fechamento, preço do ativo).
+   - Contas: MXOpcoesMotor (n32) — gregas por opção e exposições somadas (GEX, DEX, vanna, charm),
+     gamma flip, paredes de call/put, max pain, put/call, movimento esperado.
+   - Ao vivo: o preço do ativo é buscado a cada 20 s e tudo é recalculado; os contratos em aberto
+     mudam uma vez por dia (fechamento).
+   - Intraday: "fotos" gravadas pelo servidor a cada 5 min no pregão; comparação com o dia anterior.
+   - "Levar ao gráfico": desenha flip, paredes e max pain no gráfico quando o ativo do gráfico é o mesmo. */
+(function (global) {
+  'use strict';
+  var doc = global.document, M = null;
+  var ATIVOS = ['PETR4', 'VALE3', 'BOVA11', 'IBOV', 'ITUB4', 'BBAS3', 'BBDC4', 'B3SA3', 'ABEV3', 'WEGE3'];
+  var METRICAS = [
+    ['gex', 'GEX líquido'], ['gexcp', 'GEX calls × puts'], ['dex', 'DEX'], ['vex', 'Vanna'], ['cex', 'Charm'],
+    ['oi', 'Contratos em aberto'], ['doi', 'Variação do dia']
+  ];
+  var LS = 'mx360.opcoes.v1';
+  var st = { ativo: 'PETR4', escolha: 'prox', vencs: [], dados: null, R: null, aba: 'strike', met: 'gex', faixa: 0.12, tab: 'strike',
+    fotosMet: 'precos', dias: 1, fotos: null, carregando: false, erro: '', spotHora: null, linhas: [] };
+  var root = null, fioSpot = 0, fioMapa = 0;
+  try { var sv = JSON.parse(localStorage.getItem(LS) || '{}'); ['ativo', 'met', 'faixa', 'aba', 'tab', 'fotosMet'].forEach(function (k) { if (sv[k] != null) { st[k] = sv[k]; } }); } catch (e) {}
+  function salva() { try { localStorage.setItem(LS, JSON.stringify({ ativo: st.ativo, met: st.met, faixa: st.faixa, aba: st.aba, tab: st.tab, fotosMet: st.fotosMet })); } catch (e) {} }
+
+  /* ---------- formatos ---------- */
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function num(v, c) { return v == null || !isFinite(v) ? '—' : (+v).toLocaleString('pt-BR', { minimumFractionDigits: c == null ? 2 : c, maximumFractionDigits: c == null ? 2 : c }); }
+  function rs(v) {
+    if (v == null || !isFinite(v)) { return '—'; }
+    var a = Math.abs(v), s = v < 0 ? '−' : '+';
+    if (a >= 1e9) { return s + 'R$ ' + num(a / 1e9, 2) + ' bi'; }
+    if (a >= 1e6) { return s + 'R$ ' + num(a / 1e6, 1) + ' mi'; }
+    if (a >= 1e3) { return s + 'R$ ' + num(a / 1e3, 0) + ' mil'; }
+    return s + 'R$ ' + num(a, 0);
+  }
+  function qtd(v) {
+    if (v == null || !isFinite(v)) { return '—'; }
+    var a = Math.abs(v), s = v < 0 ? '−' : '';
+    if (a >= 1e6) { return s + num(a / 1e6, 2) + ' mi'; }
+    if (a >= 1e3) { return s + num(a / 1e3, 1) + ' mil'; }
+    return s + num(a, 0);
+  }
+  function pct(v, c) { return v == null || !isFinite(v) ? '—' : num(v * 100, c == null ? 1 : c) + '%'; }
+  function dataBR(d) { if (!d) { return '—'; } var p = String(d).slice(0, 10).split('-'); return p[2] + '/' + p[1]; }
+  function cor(n) { return getComputedStyle(doc.documentElement).getPropertyValue(n).trim(); }
+
+  /* ---------- servidor ---------- */
+  function sb() { return global.MXServidor && global.MXServidor.ok ? global.MXServidor.sb : null; }
+  function pede(corpo) {
+    var c = sb();
+    if (!c) { return Promise.reject({ erro: 'Sem conexão com o servidor. Entre na plataforma com a sua conta.' }); }
+    return c.functions.invoke('opcoes', { body: corpo }).then(function (r) {
+      if (r.error) {
+        var ctx = r.error.context;
+        return (ctx && ctx.json ? ctx.json() : Promise.resolve({})).then(function (j) { throw j && j.erro ? j : { erro: r.error.message }; }, function () { throw { erro: r.error.message }; });
+      }
+      return r.data || {};
+    });
+  }
+
+  /* ---------- montar a tela ---------- */
+  function monta() {
+    root = doc.createElement('div');
+    root.className = 'mo';
+    root.hidden = true;
+    root.setAttribute('role', 'dialog');
+    root.setAttribute('aria-label', 'Mapa de Opções');
+    root.innerHTML =
+      '<header class="mo-topo">' +
+      '<div class="mo-tit"><b>Mapa de Opções</b><span>GEX · DEX · Gregas</span></div>' +
+      '<label class="mo-sel"><span>Ativo</span><select data-k="ativo">' + ATIVOS.map(function (a) { return '<option>' + a + '</option>'; }).join('') + '<option value="*">Outro…</option></select></label>' +
+      '<label class="mo-sel"><span>Vencimento</span><select data-k="venc"><option value="prox">Mais próximo</option></select></label>' +
+      '<span class="mo-st" role="status"></span>' +
+      '<button type="button" class="mo-bt" data-a="grafico" title="Desenhar flip, paredes e max pain no gráfico">Levar ao gráfico</button>' +
+      '<button type="button" class="mo-bt mo-ic" data-a="atualiza" aria-label="Atualizar">↻</button>' +
+      '<button type="button" class="mo-bt mo-ic" data-a="fecha" aria-label="Fechar">✕</button>' +
+      '</header>' +
+      '<div class="mo-corpo">' +
+      '<p class="mo-aviso" hidden></p>' +
+      '<section class="mo-kpis"></section>' +
+      '<section class="mo-leitura"></section>' +
+      '<nav class="mo-abas" role="tablist">' +
+      [['strike', 'Por strike'], ['perfil', 'Perfil do gama'], ['intraday', 'Intraday e dias'], ['tabela', 'Tabela de gregas'], ['guia', 'Como ler']].map(function (a) {
+        return '<button type="button" role="tab" data-aba="' + a[0] + '">' + a[1] + '</button>';
+      }).join('') + '</nav>' +
+      '<section class="mo-painel"></section>' +
+      '</div>';
+    doc.body.appendChild(root);
+    root.addEventListener('click', clique);
+    root.addEventListener('change', muda);
+    doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && root && !root.hidden) { fecha(); } });
+    global.addEventListener('resize', function () { if (root && !root.hidden) { desenhaPainel(); } });
+  }
+  function q(s) { return root.querySelector(s); }
+
+  function clique(e) {
+    var b = e.target.closest('[data-a],[data-aba],[data-met],[data-faixa],[data-tab],[data-fm],[data-dias]');
+    if (!b) { return; }
+    if (b.hasAttribute('data-aba')) { st.aba = b.getAttribute('data-aba'); salva(); pintaAbas(); desenhaPainel(); if (st.aba === 'intraday') { carregaFotos(); } return; }
+    if (b.hasAttribute('data-met')) { st.met = b.getAttribute('data-met'); salva(); desenhaPainel(); return; }
+    if (b.hasAttribute('data-faixa')) { st.faixa = +b.getAttribute('data-faixa'); salva(); desenhaPainel(); return; }
+    if (b.hasAttribute('data-tab')) { st.tab = b.getAttribute('data-tab'); salva(); desenhaPainel(); return; }
+    if (b.hasAttribute('data-fm')) { st.fotosMet = b.getAttribute('data-fm'); salva(); desenhaPainel(); return; }
+    if (b.hasAttribute('data-dias')) { st.dias = +b.getAttribute('data-dias'); st.fotos = null; carregaFotos(); return; }
+    var a = b.getAttribute('data-a');
+    if (a === 'fecha') { fecha(); }
+    if (a === 'atualiza') { carregaMapa(true); }
+    if (a === 'grafico') { levaGrafico(); }
+  }
+  function muda(e) {
+    var k = e.target.getAttribute('data-k');
+    if (k === 'ativo') {
+      var v = e.target.value;
+      if (v === '*') {
+        v = (global.prompt('Código do ativo com opções na B3 (ex.: PETR4, BOVA11, IBOV):', st.ativo) || '').toUpperCase().trim();
+        if (!/^[A-Z0-9]{4,8}$/.test(v)) { e.target.value = st.ativo; return; }
+        if (ATIVOS.indexOf(v) < 0) { var op = doc.createElement('option'); op.textContent = v; e.target.insertBefore(op, e.target.lastChild); }
+        e.target.value = v;
+      }
+      st.ativo = v; st.escolha = 'prox'; st.vencs = []; st.fotos = null; salva();
+      carregaVencs();
+    }
+    if (k === 'venc') { st.escolha = e.target.value; st.fotos = null; carregaMapa(false); }
+  }
+
+  /* ---------- dados ---------- */
+  function carregaVencs() {
+    st.carregando = true; status();
+    pede({ acao: 'vencimentos', ativo: st.ativo }).then(function (r) {
+      st.vencs = r.vencimentos || [];
+      var s = q('select[data-k="venc"]');
+      s.innerHTML = '<option value="prox">Mais próximo' + (st.vencs[0] ? ' (' + dataBR(st.vencs[0]) + ')' : '') + '</option>' +
+        '<option value="todos">Próximos 4 juntos</option>' +
+        st.vencs.slice(0, 18).map(function (d) { return '<option value="' + d + '">' + dataBR(d) + '/' + d.slice(2, 4) + '</option>'; }).join('');
+      s.value = st.escolha;
+      carregaMapa(false);
+    }).catch(function (j) { st.carregando = false; st.erro = (j && j.erro) || 'Não deu para buscar os vencimentos.'; status(); pintaTudo(); });
+  }
+  function vencsEscolhidos() {
+    if (st.escolha === 'todos') { return st.vencs.slice(0, 4); }
+    if (st.escolha === 'prox') { return st.vencs.slice(0, 1); }
+    return [st.escolha];
+  }
+  function carregaMapa(forca) {
+    var vs = vencsEscolhidos();
+    if (!vs.length) { if (!st.vencs.length) { carregaVencs(); } return; }
+    st.carregando = true; st.erro = ''; status();
+    pede({ acao: 'mapa', ativo: st.ativo, vencs: vs, novo: !!forca }).then(function (d) {
+      st.dados = d; st.spotHora = d.spotHora; st.carregando = false;
+      recalcula();
+      if (st.aba === 'intraday') { carregaFotos(); }
+    }).catch(function (j) { st.carregando = false; st.erro = (j && j.erro) || 'Não deu para buscar as opções.'; st.dados = null; st.R = null; status(); pintaTudo(); });
+  }
+  function atualizaSpot() {
+    if (!root || root.hidden || !st.dados || doc.hidden) { return; }
+    pede({ acao: 'spot', ativo: st.ativo }).then(function (r) {
+      if (r && r.preco > 0) { st.dados.spot = r.preco; st.spotHora = r.hora; recalcula(); }
+    }).catch(function () {});
+  }
+  function recalcula() {
+    if (!st.dados || !(st.dados.spot > 0)) { pintaTudo(); return; }
+    M = M || global.MXOpcoesMotor;
+    st.R = M.calcula({ spot: st.dados.spot, series: st.dados.series });
+    pintaTudo();
+    if (st.linhas.length) { levaGrafico(true); }
+  }
+  function carregaFotos() {
+    var grupo = st.escolha === 'todos' ? 'todos' : 'prox';
+    pede({ acao: 'fotos', ativo: st.ativo, grupo: grupo, dias: st.dias === 1 ? 4 : st.dias }).then(function (r) {
+      st.fotos = r.fotos || []; if (st.aba === 'intraday') { desenhaPainel(); }
+    }).catch(function () { st.fotos = []; if (st.aba === 'intraday') { desenhaPainel(); } });
+  }
+
+  /* ---------- topo, cartões e leitura ---------- */
+  function status() {
+    if (!root) { return; }
+    var s = q('.mo-st'), d = st.dados;
+    if (st.carregando) { s.textContent = 'Carregando…'; s.setAttribute('data-k', 'c'); return; }
+    if (st.erro) { s.textContent = 'Sem dados'; s.setAttribute('data-k', 'e'); return; }
+    if (!d) { s.textContent = ''; return; }
+    var h = st.spotHora ? new Date(st.spotHora).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
+    s.innerHTML = '<i></i>Ao vivo · ' + esc(st.ativo) + ' ' + num(d.spot) + (h ? ' · ' + h : '') + ' · posições de ' + dataBR(d.oiData);
+    s.setAttribute('data-k', 'v');
+  }
+  function kpi(nome, valor, sub, ajuda, tom) {
+    return '<div class="mo-k"' + (tom ? ' data-tom="' + tom + '"' : '') + ' title="' + esc(ajuda) + '"><span>' + esc(nome) + '</span><b>' + valor + '</b>' + (sub ? '<i>' + sub + '</i>' : '') + '</div>';
+  }
+  function pintaTudo() {
+    if (!root) { return; }
+    status();
+    var av = q('.mo-aviso');
+    av.hidden = !(st.erro || (st.dados && st.dados.sandbox && st.ativo !== 'PETR4'));
+    av.textContent = st.erro || '';
+    if (st.dados && st.dados.sandbox) {
+      av.hidden = false;
+      av.textContent = (st.erro ? st.erro + ' ' : '') + 'Sem o token Pro da brapi no servidor, só PETR4 funciona. Com o token, todos os ativos com opções na B3 ficam liberados.';
+    }
+    var R = st.R, k = q('.mo-kpis'), l = q('.mo-leitura');
+    if (!R) { k.innerHTML = ''; l.innerHTML = st.carregando ? '<p>Buscando as opções e calculando as gregas…</p>' : ''; desenhaPainel(); return; }
+    var S = R.spot, t = R.totais, dist = R.flip ? (S / R.flip - 1) : null;
+    k.innerHTML =
+      kpi('Preço', num(S), st.dados.spotAnterior ? pct(S / st.dados.spotAnterior - 1, 2) + ' no dia' : '', 'Preço do ativo usado em todas as contas (atualiza a cada 20 s).') +
+      kpi('Regime de gama', R.regime === 'positivo' ? 'Positivo' : 'Negativo', R.regime === 'positivo' ? 'mercado mais travado' : 'movimentos mais soltos',
+        'GEX total positivo: os market makers compram na queda e vendem na alta (amortecem). Negativo: compram na alta e vendem na queda (aceleram).', R.regime === 'positivo' ? 'pos' : 'neg') +
+      kpi('Gamma flip', R.flip ? num(R.flip) : '—', dist != null ? (dist >= 0 ? 'preço ' + pct(dist) + ' acima' : 'preço ' + pct(-dist) + ' abaixo') : 'sem troca de sinal na faixa',
+        'Preço em que o gama total troca de sinal. Acima dele o gama tende a ser positivo; abaixo, negativo.', 'flip') +
+      kpi('Call wall', R.callWall ? num(R.callWall) : '—', 'maior gama de calls', 'Strike com mais gama positivo de calls: costuma agir como resistência/ímã.', 'pos') +
+      kpi('Put wall', R.putWall ? num(R.putWall) : '—', 'maior gama de puts', 'Strike com mais gama negativo de puts: costuma agir como suporte.', 'neg') +
+      kpi('Max pain', R.maxPain ? num(R.maxPain) : '—', 'menor pagamento no vencimento', 'Preço de vencimento em que as opções em aberto pagariam menos aos compradores.') +
+      kpi('GEX total', rs(t.gex), 'por 1% de movimento', 'R$ de ações que os market makers compram/vendem a cada 1% que o preço anda (calls +, puts −).', t.gex >= 0 ? 'pos' : 'neg') +
+      kpi('DEX total', rs(t.dex), 'delta das posições', 'R$ de delta somado de todas as opções em aberto (calls +, puts −).', t.dex >= 0 ? 'pos' : 'neg') +
+      kpi('Vanna (VEX)', rs(t.vex), 'por 1 ponto de vol', 'Quanto o delta dos market makers muda se a volatilidade implícita subir 1 ponto.') +
+      kpi('Charm (CEX)', rs(t.cex), 'por dia que passa', 'Quanto o delta dos market makers muda só pela passagem de 1 dia (forte perto do vencimento).') +
+      kpi('Put/Call (OI)', R.pcrOi != null ? num(R.pcrOi) : '—', R.pcrVol != null ? 'volume ' + num(R.pcrVol) : '', 'Contratos de put em aberto ÷ contratos de call.') +
+      kpi('Movimento esperado', R.movimento ? '±' + num(R.movimento) : '—', R.ivAtm ? 'IV no dinheiro ' + pct(R.ivAtm) : '', 'Preço × volatilidade implícita no dinheiro × raiz do tempo até o vencimento mais próximo (1 desvio).') +
+      kpi('Variação do dia', rs(t.dGex), 'GEX das posições novas', 'GEX só dos contratos que entraram (+) ou saíram (−) no último pregão.', t.dGex >= 0 ? 'pos' : 'neg');
+    l.innerHTML = '<p>' + leitura(R) + '</p>';
+    desenhaPainel();
+  }
+  function leitura(R) {
+    var S = R.spot, p = [];
+    p.push('<b>' + esc(st.ativo) + ' em ' + num(S) + '</b>, regime de gama <b>' + R.regime + '</b>' +
+      (R.regime === 'positivo' ? ': a tendência é o preço oscilar mais contido, com os market makers segurando os extremos.' : ': a tendência é o preço andar mais solto, com os market makers empurrando a favor do movimento.'));
+    if (R.flip) { p.push('O gamma flip está em <b>' + num(R.flip) + '</b> (' + (S >= R.flip ? 'o preço está acima' : 'o preço está abaixo') + ').'); }
+    if (R.callWall && R.putWall) { p.push('Faixa entre as paredes: put wall <b>' + num(R.putWall) + '</b> e call wall <b>' + num(R.callWall) + '</b>.'); }
+    if (R.movimento) { p.push('Movimento esperado até o vencimento: <b>' + num(S - R.movimento) + '</b> a <b>' + num(S + R.movimento) + '</b>.'); }
+    if (R.totais.dGex) { p.push('No último pregão as posições ' + (R.totais.dGex >= 0 ? 'aumentaram' : 'diminuíram') + ' o GEX em <b>' + rs(R.totais.dGex) + '</b>.'); }
+    return p.join(' ');
+  }
+
+  /* ---------- painel (abas) ---------- */
+  function pintaAbas() {
+    Array.prototype.forEach.call(root.querySelectorAll('[data-aba]'), function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-aba') === st.aba)); });
+  }
+  function chips(lista, attr, atual) {
+    return '<div class="mo-chips">' + lista.map(function (m) { return '<button type="button" data-' + attr + '="' + m[0] + '" aria-pressed="' + String(String(m[0]) === String(atual)) + '">' + m[1] + '</button>'; }).join('') + '</div>';
+  }
+  function naFaixa(k) { return !st.faixa || Math.abs(k / st.R.spot - 1) <= st.faixa; }
+  function desenhaPainel() {
+    if (!root) { return; }
+    pintaAbas();
+    var p = q('.mo-painel'), R = st.R;
+    if (st.aba === 'guia') { p.innerHTML = guia(); return; }
+    if (!R) { p.innerHTML = st.carregando ? '<p class="mo-vazio">Carregando…</p>' : '<p class="mo-vazio">' + esc(st.erro || 'Escolha um ativo.') + '</p>'; return; }
+    var faixas = chips([[0.06, '±6%'], [0.12, '±12%'], [0.25, '±25%'], [0, 'Todos']], 'faixa', st.faixa);
+    if (st.aba === 'strike') {
+      p.innerHTML = '<div class="mo-ctl">' + chips(METRICAS, 'met', st.met) + faixas + '</div><div class="mo-graf"><canvas class="mo-cv" data-cv="barras"></canvas></div><p class="mo-leg">' + legendaBarras() + '</p>';
+      barras(p.querySelector('canvas'));
+    } else if (st.aba === 'perfil') {
+      p.innerHTML = '<div class="mo-graf"><canvas class="mo-cv" data-cv="perfil"></canvas></div><p class="mo-leg">Linha: GEX total se o preço estivesse em cada ponto (mesma volatilidade e mesmo tempo). Onde cruza o zero é o <b>gamma flip</b>. Verde: gama positivo (mercado amortecido). Vermelho: gama negativo (mercado acelerado).</p>';
+      perfil(p.querySelector('canvas'));
+    } else if (st.aba === 'intraday') {
+      p.innerHTML = '<div class="mo-ctl">' + chips([['precos', 'Preço × flip × paredes'], ['gex', 'GEX'], ['dex', 'DEX'], ['vex', 'Vanna'], ['cex', 'Charm']], 'fm', st.fotosMet) +
+        chips([[1, 'Hoje'], [5, '5 dias'], [20, '20 dias']], 'dias', st.dias) + '</div>' + resumoDias() +
+        '<div class="mo-graf"><canvas class="mo-cv" data-cv="fotos"></canvas></div><p class="mo-leg">Uma foto a cada 5 minutos durante o pregão, gravada pelo servidor (mesmo com a plataforma fechada). As posições em aberto mudam uma vez por dia; o preço e as gregas mudam ao longo do dia.</p>';
+      fotosGraf(p.querySelector('canvas'));
+    } else if (st.aba === 'tabela') {
+      p.innerHTML = '<div class="mo-ctl">' + chips([['strike', 'Por strike'], ['opcao', 'Por opção (todas as gregas)']], 'tab', st.tab) + faixas + '</div><div class="mo-tbw">' + tabela() + '</div>';
+    }
+  }
+  function legendaBarras() {
+    var m = st.met;
+    if (m === 'gex') { return 'GEX líquido por strike (calls − puts), em R$ por 1% de movimento. Linhas: <b class="mo-c-spot">preço</b>, <b class="mo-c-flip">flip</b>, <b class="mo-c-pos">call wall</b>, <b class="mo-c-neg">put wall</b>, max pain.'; }
+    if (m === 'gexcp') { return 'GEX das calls (verde, para a direita) e das puts (vermelho, para a esquerda) em cada strike.'; }
+    if (m === 'dex') { return 'DEX por strike: R$ de delta das opções em aberto (calls +, puts −).'; }
+    if (m === 'vex') { return 'Vanna por strike: quanto o delta dos market makers muda com +1 ponto de volatilidade implícita.'; }
+    if (m === 'cex') { return 'Charm por strike: quanto o delta dos market makers muda a cada dia que passa.'; }
+    if (m === 'oi') { return 'Contratos em aberto: calls (verde, direita) e puts (vermelho, esquerda).'; }
+    return 'Variação do dia: contratos que entraram (+) ou saíram (−) no último pregão, em calls (verde) e puts (vermelho).';
+  }
+
+  /* ---------- gráficos (canvas) ---------- */
+  function prepara(cv, alt) {
+    var w = cv.parentNode.clientWidth || 600, h = alt || Math.max(320, Math.min(620, global.innerHeight * 0.55)), dpr = global.devicePixelRatio || 1;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    var c = cv.getContext('2d');
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.font = '12px Manrope, system-ui, sans-serif';
+    return { c: c, w: w, h: h };
+  }
+  function paleta() {
+    return { txt: cor('--text') || '#111', mut: cor('--muted') || '#777', lin: 'rgba(' + (cor('--ink-rgb') || '0,0,0') + ',.12)', pos: '#13a06f', neg: '#e2474b', gold: cor('--gold') || '#c9973f', flip: '#7c5cff' };
+  }
+  function valorBarra(e) {
+    switch (st.met) {
+      case 'gexcp': return [e.gexC, e.gexP];
+      case 'dex': return [e.dex];
+      case 'vex': return [e.vex];
+      case 'cex': return [e.cex];
+      case 'oi': return [e.oiC, -e.oiP];
+      case 'doi': return [e.doiC, -e.doiP];
+      default: return [e.gex];
+    }
+  }
+  function barras(cv) {
+    var R = st.R, P = paleta(), rows = R.porStrike.filter(function (e) { return naFaixa(e.k); });
+    if (!rows.length) { return; }
+    var alt = Math.max(320, Math.min(1400, rows.length * 16 + 50));
+    var g = prepara(cv, alt), c = g.c, padL = 64, padR = 16, padT = 20, padB = 24, W = g.w - padL - padR, H = g.h - padT - padB;
+    var max = 0;
+    rows.forEach(function (e) { valorBarra(e).forEach(function (v) { max = Math.max(max, Math.abs(v || 0)); }); });
+    max = max || 1;
+    var x0 = padL + W / 2, kmin = rows[0].k, kmax = rows[rows.length - 1].k;
+    function y(k) { return kmax === kmin ? padT + H / 2 : padT + (kmax - k) / (kmax - kmin) * H; }
+    var bh = Math.max(3, Math.min(14, H / rows.length * 0.72));
+    c.strokeStyle = P.lin; c.lineWidth = 1;
+    c.beginPath(); c.moveTo(x0, padT - 6); c.lineTo(x0, padT + H + 6); c.stroke();
+    var fmtEixo = st.met === 'oi' || st.met === 'doi' ? qtd : rs;
+    c.fillStyle = P.mut; c.textAlign = 'center';
+    c.fillText(fmtEixo(-max), padL + 30, g.h - 6); c.fillText(fmtEixo(max), padL + W - 30, g.h - 6);
+    rows.forEach(function (e) {
+      var yy = y(e.k), vs = valorBarra(e);
+      vs.forEach(function (v) {
+        if (!v) { return; }
+        var len = v / max * (W / 2);
+        c.fillStyle = v >= 0 ? P.pos : P.neg;
+        c.globalAlpha = 0.85;
+        c.fillRect(len >= 0 ? x0 : x0 + len, yy - bh / 2, Math.abs(len), bh);
+        c.globalAlpha = 1;
+      });
+      c.fillStyle = P.mut; c.textAlign = 'right';
+      if (rows.length < 60 || Math.round(e.k * 100) % 50 === 0) { c.fillText(num(e.k), padL - 8, yy + 4); }
+    });
+    function marca(v, cor2, rot, tracej) {
+      if (v == null || v < kmin || v > kmax) { return; }
+      var yy = y(v);
+      c.strokeStyle = cor2; c.lineWidth = 1.5; c.setLineDash(tracej ? [5, 4] : []);
+      c.beginPath(); c.moveTo(padL, yy); c.lineTo(padL + W, yy); c.stroke(); c.setLineDash([]);
+      c.fillStyle = cor2; c.textAlign = 'right'; c.font = '700 11px Manrope, system-ui, sans-serif';
+      c.fillText(rot + ' ' + num(v), padL + W, yy - 4); c.font = '12px Manrope, system-ui, sans-serif';
+    }
+    /* níveis no mesmo preço viram um rótulo só (ex.: "Call wall · Put wall · Max pain 42,66") */
+    var grupos = [];
+    [[R.maxPain, P.mut, 'Max pain'], [R.putWall, P.neg, 'Put wall'], [R.callWall, P.pos, 'Call wall'], [R.flip, P.flip, 'Flip']].forEach(function (n) {
+      if (n[0] == null) { return; }
+      var g2 = grupos.filter(function (x) { return Math.abs(x[0] - n[0]) < 1e-9; })[0];
+      if (g2) { g2[1] = n[1]; g2[2] = n[2] + ' · ' + g2[2]; } else { grupos.push(n.slice()); }
+    });
+    grupos.forEach(function (n) { marca(n[0], n[1], n[2], true); });
+    marca(R.spot, P.gold, 'Preço', false);
+  }
+  function perfil(cv) {
+    var R = st.R, P = paleta(), pts = R.perfil;
+    var g = prepara(cv), c = g.c, xmin = pts[0].s, xmax = pts[pts.length - 1].s, ymax = 0;
+    pts.forEach(function (p) { ymax = Math.max(ymax, Math.abs(p.gex)); });
+    ymax = ymax || 1;
+    var padL = Math.ceil(c.measureText(rs(-ymax)).width) + 12, padR = 16, padT = 20, padB = 30, W = g.w - padL - padR, H = g.h - padT - padB;
+    function X(s) { return padL + (s - xmin) / (xmax - xmin) * W; }
+    function Y(v) { return padT + H / 2 - v / ymax * (H / 2); }
+    c.strokeStyle = P.lin; c.beginPath(); c.moveTo(padL, Y(0)); c.lineTo(padL + W, Y(0)); c.stroke();
+    /* área positiva/negativa */
+    ['pos', 'neg'].forEach(function (lado) {
+      c.beginPath(); c.moveTo(X(pts[0].s), Y(0));
+      pts.forEach(function (p) { var v = lado === 'pos' ? Math.max(0, p.gex) : Math.min(0, p.gex); c.lineTo(X(p.s), Y(v)); });
+      c.lineTo(X(pts[pts.length - 1].s), Y(0)); c.closePath();
+      c.fillStyle = lado === 'pos' ? 'rgba(19,160,111,.18)' : 'rgba(226,71,75,.18)'; c.fill();
+    });
+    c.strokeStyle = P.txt; c.lineWidth = 2; c.beginPath();
+    pts.forEach(function (p, i) { if (i) { c.lineTo(X(p.s), Y(p.gex)); } else { c.moveTo(X(p.s), Y(p.gex)); } });
+    c.stroke();
+    c.fillStyle = P.mut; c.textAlign = 'right';
+    [ymax, 0, -ymax].forEach(function (v) { c.fillText(rs(v), padL - 6, Y(v) + 4); });
+    var nt = W < 480 ? 4 : 6;
+    for (var i = 0; i <= nt; i++) { var s = xmin + (xmax - xmin) * i / nt; c.textAlign = i === 0 ? 'left' : i === nt ? 'right' : 'center'; c.fillText(num(s), X(s), g.h - 8); }
+    c.textAlign = 'center';
+    function vert(v, cor2, rot) {
+      if (v == null || v < xmin || v > xmax) { return; }
+      c.strokeStyle = cor2; c.lineWidth = 1.5; c.setLineDash(rot === 'Preço' ? [] : [5, 4]);
+      c.beginPath(); c.moveTo(X(v), padT); c.lineTo(X(v), padT + H); c.stroke(); c.setLineDash([]);
+      c.fillStyle = cor2; c.font = '700 11px Manrope, system-ui, sans-serif'; c.fillText(rot + ' ' + num(v), X(v), padT - 6); c.font = '12px Manrope, system-ui, sans-serif';
+    }
+    vert(R.flip, P.flip, 'Flip');
+    vert(R.spot, P.gold, 'Preço');
+  }
+  function resumoDias() {
+    var f = st.fotos;
+    if (!f) { return '<p class="mo-vazio">Buscando as fotos do dia…</p>'; }
+    if (!f.length) { return '<p class="mo-vazio">Ainda não há fotos gravadas para ' + esc(st.ativo) + '. O servidor grava uma a cada 5 minutos durante o pregão (10h às 18h) para os ativos da lista.</p>'; }
+    var ult = f[f.length - 1], diaUlt = String(ult.ts).slice(0, 10), ontem = null;
+    for (var i = f.length - 1; i >= 0; i--) { if (String(f[i].ts).slice(0, 10) < diaUlt) { ontem = f[i]; break; } }
+    if (!ontem) { return '<p class="mo-leg">Comparação com o dia anterior aparece a partir do segundo dia de fotos.</p>'; }
+    function d(a, b, fmt) { return a == null || b == null ? '—' : fmt(a - b); }
+    return '<div class="mo-dias">' +
+      '<div><span>GEX desde ontem</span><b>' + d(ult.gex, ontem.gex, rs) + '</b></div>' +
+      '<div><span>DEX desde ontem</span><b>' + d(ult.dex, ontem.dex, rs) + '</b></div>' +
+      '<div><span>Flip</span><b>' + num(ontem.flip) + ' → ' + num(ult.flip) + '</b></div>' +
+      '<div><span>Call wall</span><b>' + num(ontem.call_wall) + ' → ' + num(ult.call_wall) + '</b></div>' +
+      '<div><span>Put wall</span><b>' + num(ontem.put_wall) + ' → ' + num(ult.put_wall) + '</b></div>' +
+      '<div><span>IV no dinheiro</span><b>' + pct(ontem.iv_atm) + ' → ' + pct(ult.iv_atm) + '</b></div></div>';
+  }
+  function fotosGraf(cv) {
+    var f = st.fotos;
+    if (!cv || !f || !f.length) { return; }
+    if (st.dias === 1) { var dia = String(f[f.length - 1].ts).slice(0, 10); f = f.filter(function (x) { return String(x.ts).slice(0, 10) === dia; }); }
+    var P = paleta(), g = prepara(cv, 360), c = g.c, padL = 76, padR = 16, padT = 22, padB = 28, W, H;
+    var series = st.fotosMet === 'precos'
+      ? [['spot', P.gold, 'Preço', 0], ['flip', P.flip, 'Flip', 1], ['call_wall', P.pos, 'Call wall', 1], ['put_wall', P.neg, 'Put wall', 1]]
+      : [[st.fotosMet, P.txt, { gex: 'GEX', dex: 'DEX', vex: 'Vanna', cex: 'Charm' }[st.fotosMet], 0]];
+    var lo = Infinity, hi = -Infinity;
+    f.forEach(function (x) { series.forEach(function (s) { var v = x[s[0]]; if (v != null && isFinite(v)) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }); });
+    if (st.fotosMet !== 'precos') { lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
+    if (!(hi > lo)) { hi = lo + 1; }
+    var fmt0 = st.fotosMet === 'precos' ? num : rs;
+    padL = Math.ceil(Math.max(c.measureText(fmt0(lo)).width, c.measureText(fmt0(hi)).width)) + 12;
+    W = g.w - padL - padR; H = g.h - padT - padB;
+    var t0 = Date.parse(f[0].ts), t1 = Date.parse(f[f.length - 1].ts) || t0 + 1;
+    function X(t) { return padL + (t1 === t0 ? W / 2 : (Date.parse(t) - t0) / (t1 - t0) * W); }
+    function Y(v) { return padT + (hi - v) / (hi - lo) * H; }
+    var fmt = st.fotosMet === 'precos' ? function (v) { return num(v); } : rs;
+    c.fillStyle = P.mut; c.textAlign = 'right';
+    for (var i = 0; i <= 4; i++) { var v = lo + (hi - lo) * i / 4; c.fillText(fmt(v), padL - 6, Y(v) + 4); c.strokeStyle = P.lin; c.beginPath(); c.moveTo(padL, Y(v)); c.lineTo(padL + W, Y(v)); c.stroke(); }
+    c.textAlign = 'center';
+    [0, 0.5, 1].forEach(function (p) {
+      var t = new Date(t0 + (t1 - t0) * p);
+      c.textAlign = p === 0 ? 'left' : p === 1 ? 'right' : 'center';
+      c.fillText(st.dias === 1 ? t.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : t.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }), padL + W * p, g.h - 8);
+    });
+    series.forEach(function (s, idx) {
+      c.strokeStyle = s[1]; c.lineWidth = s[3] ? 1.5 : 2.2; c.setLineDash(s[3] ? [5, 4] : []);
+      c.beginPath(); var on = false;
+      f.forEach(function (x) { var v = x[s[0]]; if (v == null || !isFinite(v)) { on = false; return; } if (on) { c.lineTo(X(x.ts), Y(v)); } else { c.moveTo(X(x.ts), Y(v)); on = true; } });
+      c.stroke(); c.setLineDash([]);
+      c.fillStyle = s[1]; c.textAlign = 'left'; c.font = '700 11px Manrope, system-ui, sans-serif';
+      c.fillText(s[2], padL + 6 + idx * 84, padT - 8); c.font = '12px Manrope, system-ui, sans-serif';
+    });
+  }
+
+  /* ---------- tabela ---------- */
+  function tabela() {
+    var R = st.R;
+    if (st.tab === 'strike') {
+      var rows = R.porStrike.filter(function (e) { return naFaixa(e.k); });
+      return '<table class="mo-tb"><thead><tr><th>Strike</th><th>OI calls</th><th>OI puts</th><th>Δ OI calls</th><th>Δ OI puts</th><th>IV call</th><th>IV put</th><th>GEX</th><th>DEX</th><th>Vanna</th><th>Charm/dia</th></tr></thead><tbody>' +
+        rows.map(function (e) {
+          var marc = e.k === R.callWall ? ' data-m="cw"' : e.k === R.putWall ? ' data-m="pw"' : '';
+          return '<tr' + marc + '><td>' + num(e.k) + '</td><td>' + qtd(e.oiC) + '</td><td>' + qtd(e.oiP) + '</td><td class="' + (e.doiC >= 0 ? 'p' : 'n') + '">' + qtd(e.doiC) + '</td><td class="' + (e.doiP >= 0 ? 'p' : 'n') + '">' + qtd(e.doiP) + '</td>' +
+            '<td>' + pct(e.ivC) + '</td><td>' + pct(e.ivP) + '</td><td class="' + (e.gex >= 0 ? 'p' : 'n') + '">' + rs(e.gex) + '</td><td>' + rs(e.dex) + '</td><td>' + rs(e.vex) + '</td><td>' + rs(e.cex) + '</td></tr>';
+        }).join('') + '</tbody></table>';
+    }
+    var ls = R.linhas.filter(function (l) { return naFaixa(l.s.k) && l.s.oi > 0; }).sort(function (a, b) { return a.s.k - b.s.k || (a.s.tipo < b.s.tipo ? -1 : 1); });
+    return '<table class="mo-tb"><thead><tr><th>Série</th><th>Tipo</th><th>Strike</th><th>Venc.</th><th>OI</th><th>Δ OI</th><th>IV</th><th>Delta</th><th>Gama</th><th title="Variação do delta por dia">Charm/dia</th><th title="Variação do gama por R$ 1">Speed</th><th title="Variação do gama por dia">Color/dia</th><th title="Variação do delta por 1 ponto de vol">Vanna</th><th>Theta/dia</th><th>Vega</th></tr></thead><tbody>' +
+      ls.map(function (l) {
+        var g = l.g;
+        return '<tr><td>' + esc(l.s.sym || '') + '</td><td class="' + (l.s.tipo === 'c' ? 'p' : 'n') + '">' + (l.s.tipo === 'c' ? 'Call' : 'Put') + '</td><td>' + num(l.s.k) + '</td><td>' + dataBR(l.s.venc) + '</td><td>' + qtd(l.s.oi) + '</td><td class="' + (l.s.doi >= 0 ? 'p' : 'n') + '">' + qtd(l.s.doi) + '</td>' +
+          '<td>' + pct(l.iv) + '</td><td>' + num(g.delta, 3) + '</td><td>' + num(g.gamma, 4) + '</td><td>' + num(g.charm, 4) + '</td><td>' + num(g.speed, 5) + '</td><td>' + num(g.color, 5) + '</td><td>' + num(g.vanna, 4) + '</td><td>' + num(g.theta, 4) + '</td><td>' + num(g.vega, 4) + '</td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+
+  function guia() {
+    return '<div class="mo-guia">' +
+      '<h3>O que cada número mostra</h3>' +
+      '<dl>' +
+      '<dt>Delta</dt><dd>Quanto o preço da opção anda quando o ativo anda R$ 1. Também é uma aproximação da chance de a opção terminar no dinheiro.</dd>' +
+      '<dt>Gama (variação do delta no preço)</dt><dd>Quanto o delta muda a cada R$ 1 do ativo. É o que obriga os market makers a comprar ou vender ações para se proteger.</dd>' +
+      '<dt>Charm (variação do delta no tempo)</dt><dd>Quanto o delta muda a cada dia que passa, mesmo com o preço parado. Muito forte perto do vencimento.</dd>' +
+      '<dt>Speed (variação do gama no preço)</dt><dd>Se o gama aumenta ou diminui conforme o preço anda.</dd>' +
+      '<dt>Color (variação do gama no tempo)</dt><dd>Quanto o gama muda por dia. Perto do vencimento o gama dos strikes no dinheiro "explode".</dd>' +
+      '<dt>Vanna</dt><dd>Quanto o delta muda quando a volatilidade implícita sobe 1 ponto.</dd>' +
+      '<dt>GEX</dt><dd>Gama × contratos × preço² × 1%: R$ que os market makers precisam comprar/vender a cada 1% de movimento. Calls somam, puts subtraem (supõe que eles estão comprados em calls e vendidos em puts, como nas ferramentas americanas).</dd>' +
+      '<dt>DEX</dt><dd>Delta × contratos × preço: R$ de delta das opções em aberto.</dd>' +
+      '<dt>Gamma flip</dt><dd>Preço em que o GEX total troca de sinal. Acima: mercado mais amortecido. Abaixo: mais acelerado.</dd>' +
+      '<dt>Call wall / Put wall</dt><dd>Strikes com mais gama de calls / de puts: costumam funcionar como resistência / suporte.</dd>' +
+      '<dt>Max pain</dt><dd>Preço de vencimento em que as opções em aberto pagariam menos.</dd>' +
+      '</dl>' +
+      '<h3>Cuidados</h3><ul>' +
+      '<li>Não dá para saber quem está de cada lado: o sinal do GEX é uma suposição de mercado (a mesma usada lá fora).</li>' +
+      '<li>As posições em aberto são de fechamento (mudam uma vez por dia). O preço e as gregas são recalculados ao vivo.</li>' +
+      '<li>Gregas por Black-Scholes-Merton com os dividendos anunciados; a volatilidade das séries sem negócio vem do sorriso das que negociaram.</li>' +
+      '<li>Na B3 não há opções de WIN: para o índice use IBOV ou BOVA11 (menos líquidas).</li></ul></div>';
+  }
+
+  /* ---------- levar ao gráfico ---------- */
+  function levaGrafico(silencio) {
+    var A = global.MXApp, api = A && A.api;
+    if (!api || !api.priceLine || !st.R) { return; }
+    st.linhas.forEach(function (l) { api.dropPriceLine(l); });
+    st.linhas = [];
+    var simb = String((A.estado() || {}).sym || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    var alvo = st.ativo === 'IBOV' ? /^(IBOV|BVSP|BRA50)/ : new RegExp('^' + st.ativo);
+    if (!alvo.test(simb)) {
+      if (!silencio && global.MXShell && global.MXShell.toast) { global.MXShell.toast('Abra o gráfico de ' + st.ativo + ' para levar os níveis.'); }
+      return;
+    }
+    var R = st.R;
+    [[R.flip, '#7c5cff', 'Gamma flip'], [R.callWall, '#13a06f', 'Call wall'], [R.putWall, '#e2474b', 'Put wall'], [R.maxPain, '#8a8f98', 'Max pain']].forEach(function (n) {
+      if (n[0] > 0) { st.linhas.push(api.priceLine(n[0], { color: n[1], lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: n[2] })); }
+    });
+    if (!silencio) { fecha(); if (global.MXShell && global.MXShell.toast) { global.MXShell.toast('Flip, paredes e max pain desenhados no gráfico.'); } }
+  }
+
+  /* ---------- abrir / fechar ---------- */
+  function abre(ativo) {
+    if (!global.MXOpcoesMotor) { return; }
+    if (!root) { monta(); }
+    if (ativo) { st.ativo = String(ativo).toUpperCase(); }
+    var s = q('select[data-k="ativo"]');
+    if (ATIVOS.indexOf(st.ativo) < 0) { var op = doc.createElement('option'); op.textContent = st.ativo; s.insertBefore(op, s.lastChild); }
+    s.value = st.ativo;
+    root.hidden = false;
+    doc.documentElement.classList.add('mo-aberto');
+    pintaAbas();
+    if (!st.dados || st.dados.ativo !== st.ativo) { carregaVencs(); } else { recalcula(); }
+    clearInterval(fioSpot); fioSpot = setInterval(atualizaSpot, 20000);
+    clearInterval(fioMapa); fioMapa = setInterval(function () { carregaMapa(false); }, 15 * 60000);
+  }
+  function fecha() {
+    if (!root) { return; }
+    root.hidden = true;
+    doc.documentElement.classList.remove('mo-aberto');
+    clearInterval(fioSpot); clearInterval(fioMapa);
+  }
+
+  /* entradas: menu (≡) e botão Γ na barra da direita */
+  function entradas() {
+    var nav = doc.querySelector('.nav'), feito = false;
+    if (nav && !nav.querySelector('.nv-mo')) {
+      var b = doc.createElement('button');
+      b.type = 'button'; b.className = 'nv-mo';
+      b.innerHTML = '<i class="nv-i">Γ</i>Mapa de Opções';
+      var ref = nav.querySelectorAll('.nv-vip'), ult = ref[ref.length - 1];
+      if (ult) { ult.parentNode.insertBefore(b, ult.nextSibling); } else { nav.appendChild(b); }
+      b.addEventListener('click', function () { var bk = doc.querySelector('.nav-bk'); if (bk) { bk.click(); } abre(); });
+      feito = true;
+    }
+    var rr = doc.querySelector('.rrail');
+    if (rr && !rr.querySelector('.rr-mo')) {
+      var r = doc.createElement('button');
+      r.type = 'button'; r.className = 'rr-mo'; r.title = 'Mapa de Opções (GEX/DEX)'; r.setAttribute('aria-label', 'Mapa de Opções');
+      r.textContent = 'Γ';
+      rr.appendChild(r);
+      r.addEventListener('click', function () { abre(); });
+      feito = true;
+    }
+    return feito;
+  }
+  var tent = 0, fio = setInterval(function () { entradas(); if (++tent > 40 || (doc.querySelector('.nv-mo') && doc.querySelector('.rr-mo'))) { clearInterval(fio); } }, 500);
+
+  global.MXMapaOpcoes = { abre: abre, fecha: fecha, estado: function () { return st; }, recalcula: recalcula };
 })(window);
 </script>
 </body>
