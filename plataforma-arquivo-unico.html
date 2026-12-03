@@ -3645,35 +3645,80 @@ html.bd-on #bd_trava[aria-pressed="true"],html.bd-on #tool_eye[aria-pressed="tru
 html.mo-aberto{overflow:hidden}
 .mo ::-webkit-scrollbar{width:8px;height:8px}.mo ::-webkit-scrollbar-thumb{background:#24314f;border-radius:8px}
 
+/* estrutura: barra lateral + área principal */
+.mo:not([hidden]){flex-direction:row}
+.mo-side{width:58px;flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0;background:#080d1a;border-right:1px solid var(--line)}
+.mo-side .mo-logo{margin-bottom:10px}
+.mo-side button{width:40px;height:38px;border-radius:10px;border:0;background:none;color:#6f7fa3;display:grid;place-items:center;cursor:pointer;flex:none}
+.mo-side button svg{width:19px;height:19px}
+.mo-side button:hover{color:#c8d6f5;background:#121c33}
+.mo-side button[aria-pressed="true"]{background:#1a2950;color:#a9c6ff;box-shadow:inset 0 0 0 1px #2f4680}
+.mo-side .mo-ind[aria-pressed="true"]{color:var(--pos)}
+.mo-sp{flex:1}
+.mo-main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
+.mo-logo{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font:700 19px/1 Georgia,serif;font-style:normal;color:#1a1204;background:linear-gradient(135deg,#ffd27a,#d99a22);box-shadow:0 0 18px rgba(242,179,61,.35);flex:none}
+
 /* topo */
-.mo-topo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--line);background:rgba(7,11,22,.85);backdrop-filter:blur(8px)}
-.mo-tit{display:flex;align-items:center;gap:9px;margin-right:4px}
-.mo-logo{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font:700 19px/1 Georgia,serif;font-style:normal;color:#1a1204;background:linear-gradient(135deg,#ffd27a,#d99a22);box-shadow:0 0 18px rgba(242,179,61,.35)}
-.mo-tit b{display:block;font-size:14px;letter-spacing:.02em}
-.mo-tit span{display:block;font-size:10.5px;color:var(--muted)}
-.mo-tick{display:flex;align-items:center;gap:10px;padding:4px 10px 4px 4px;border:1px solid #2a3a5e;border-radius:12px;background:linear-gradient(180deg,#121c33,#0c1426);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
-.mo-tk-v{display:flex;align-items:baseline;gap:8px}
-.mo-tk-v b{font-size:16px}
-.mo-tk-v span{font-size:11.5px;font-weight:700}.mo-tk-v .p{color:var(--pos)}.mo-tk-v .n{color:var(--neg)}
-.mo-tk-v em{font-style:normal;font-size:10.5px;font-weight:800;color:#1a1204;background:var(--gold);padding:1px 6px;border-radius:5px}
-.mo-sel{display:flex;flex-direction:column;gap:1px}
-.mo-sel span{font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
-.mo-sel select{height:30px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text);padding:0 8px;font:inherit;font-weight:700;min-width:110px}
-.mo-sel-at{flex-direction:row;align-items:center}
-.mo-sel-at span{display:none}
-.mo-sel-at select{border:0;background:#1b2a4a;min-width:96px;color:#fff}
-.mo-st{flex:1;min-width:140px;font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.mo-topo{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 12px 6px 0;border-bottom:1px solid var(--line);background:rgba(7,11,22,.9);backdrop-filter:blur(8px);min-height:64px}
+.mo-relog{align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:4px 14px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);border-bottom-right-radius:10px;background:#0a1020;font-size:11px;color:var(--muted);min-width:0}
+.mo-relog svg{width:13px;height:13px;flex:none;color:#7d8bab}
+.mo-rl1{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.mo-rl1 span{display:flex;align-items:center;gap:5px}
+.mo-rl1 b{color:#e6edf9;font-weight:700}
+.mo-rl1 small{font-size:9.5px}
+.mo-rl1 span:last-child b{border-bottom:2px solid #3b82f6;padding-bottom:1px}
+.mo-rl2{display:flex;align-items:center;gap:7px}
+.mo-rl2 div{display:flex;flex-direction:column;line-height:1.15}
+.mo-rl2 small{font-size:9px;text-transform:uppercase;letter-spacing:.06em}
+.mo-rl2 b{color:#e6edf9;font-size:11.5px}
+.mo-st{margin-left:8px;font-size:10.5px;color:var(--muted);display:flex;align-items:center;gap:5px;white-space:nowrap}
 .mo-st i{width:7px;height:7px;border-radius:50%;background:var(--pos);box-shadow:0 0 8px var(--pos);animation:moPisca 1.6s infinite}
 .mo-st[data-k="e"]{color:var(--neg)}
 @keyframes moPisca{50%{opacity:.35}}
-.mo-bt{height:30px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:inherit;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap}
+.mo-tick{margin:0 auto;display:flex;align-items:center;gap:10px;padding:5px 6px 5px 8px;border:1px solid #33456e;border-radius:12px;background:linear-gradient(180deg,#14203a,#0c1426);box-shadow:0 6px 20px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.05)}
+.mo-tk-logo{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:12px;color:#fff;background:linear-gradient(135deg,#fb923c,#ea580c);flex:none}
+.mo-tk-mid{display:grid;grid-template-columns:auto auto;align-items:center;column-gap:6px;row-gap:1px}
+.mo-tk-v{display:contents}
+.mo-tk-v b{font-size:15px;color:#fff;font-weight:800}
+.mo-tk-v span{grid-column:1/3;justify-self:start;margin-left:4px;font-size:10.5px;font-weight:700;padding:0 5px;border-radius:4px}
+.mo-tk-v .p{color:var(--pos);background:rgba(34,197,94,.12)}.mo-tk-v .n{color:#ff8a8a;background:rgba(239,68,68,.14)}
+.mo-tk-iv{display:flex;flex-direction:column;align-items:flex-start;padding:3px 9px;border-radius:8px;border:1px solid rgba(251,146,60,.5);background:rgba(251,146,60,.08)}
+.mo-tk-iv b{font-size:12px;color:#fff}
+.mo-tk-iv small{font-size:9.5px;color:#fb923c;font-weight:700}
+.mo-sel{display:flex;flex-direction:column;gap:1px}
+.mo-sel span{font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.mo-sel select{height:30px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text);padding:0 8px;font:inherit;font-weight:700;min-width:110px}
+.mo-sel-at span{display:none}
+.mo-sel-at select{height:22px;border:0;background:none;min-width:0;color:#fff;font-size:14px;font-weight:800;padding:0 4px}
+.mo-sel-at select option{background:#0d1424}
+.mo-tool{display:flex;gap:6px}
+.mo-tool button{width:36px;height:36px;border-radius:9px;border:1px solid #23345a;background:#0e172b;color:#7d8bab;display:grid;place-items:center;cursor:pointer}
+.mo-tool button svg{width:18px;height:18px}
+.mo-tool button:hover{color:#c8d6f5}
+.mo-tool button[aria-pressed="true"]{background:#1d2c55;color:#bcd2ff;border-color:#3d5aa0;box-shadow:0 0 12px rgba(61,90,160,.45)}
+.mo-dir{display:flex;gap:6px;align-items:center;padding-left:6px;border-left:1px solid var(--line)}
+.mo-bt{height:32px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:inherit;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap}
 .mo-bt:hover{border-color:#36507f}
-.mo-ic{width:30px;padding:0;font-size:14px}
+.mo-ic{width:32px;padding:0;font-size:14px}
 .mo-cu{display:none}
-@media (max-width:640px){.mo-cu{display:inline}}
 .mo-ind[aria-pressed="true"]{border-color:rgba(34,197,94,.5);color:var(--pos);background:rgba(34,197,94,.08)}
 .mo-ver{background:linear-gradient(180deg,#ffc659,#e0a02c);border-color:#e0a02c;color:#1a1204}
 .mo-ver:hover{filter:brightness(1.07);border-color:#e0a02c}
+
+/* migalha */
+.mo-migalha{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;min-height:32px}
+.mo-migalha>span{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted)}
+.mo-migalha a{color:var(--muted);cursor:pointer;text-decoration:none}
+.mo-migalha a:hover{color:var(--text)}
+.mo-migalha svg{width:15px;height:15px;color:#c8d6f5}
+.mo-migalha b{color:#fff}
+.mo-mg-sub{font-size:12px;color:var(--muted);font-style:italic}
+.mo[data-vista="matriz"] .mo-sel-v,.mo[data-vista="matriz"] .mo-niveis,.mo[data-vista="matriz"] .mo-leitura{display:none}
+.mo:not([data-vista="matriz"]) .mo-mg-sub{display:none}
+.mo-sel-v{flex-direction:row;align-items:center;gap:8px}
+.mo-mx-dica{margin:0 0 -4px;font-size:11px;color:var(--muted)}
+.mo-k i .p{color:var(--pos)}.mo-k i .n{color:#ff8a8a}
+.mo-k[data-tom="or"] b{color:#fb923c}.mo-k[data-tom="or"] u{color:#fb923c;border-color:rgba(251,146,60,.35)}
 
 /* corpo */
 .mo-corpo{flex:1;overflow:auto;padding:12px 14px 20px;display:flex;flex-direction:column;gap:10px}
@@ -3850,31 +3895,25 @@ html.mo-aberto{overflow:hidden}
 .rrail .rr-mo{font:700 17px/1 Georgia,serif;color:var(--gold)}
 
 @media (max-width:1100px){.mo-kpis{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:1100px){.mo-relog{display:none}.mo-topo{padding-left:10px}}
 @media (max-width:640px){
-  .mo-topo{padding:8px 10px;gap:6px}
-  .mo-tit div{display:none}
-  .mo-sel:not(.mo-sel-at) span{display:none}
-  .mo-sel select{min-width:0;max-width:150px}
-  .mo-tit{order:1;margin:0}
-  .mo-tick{order:2;flex:1 1 calc(100% - 100px);min-width:0;overflow:hidden}
-  .mo-topo [data-a="fecha"]{order:3}
-  .mo-sel:not(.mo-sel-at){order:4;flex:1 1 120px;min-width:0}
-  .mo-sel:not(.mo-sel-at) select{width:100%;max-width:none}
-  .mo-topo .mo-ind{order:5}
-  .mo-topo .mo-ver{order:6}
-  .mo-topo [data-a="atualiza"]{order:7}
-  .mo-topo .mo-ver .mo-lg{display:none}
-  .mo-tk-v b{font-size:15px}
-  .mo-lg{display:none}
-  .mo-st{order:9;flex-basis:100%}
-  .mo-topo .mo-ind{padding:0 8px;font-size:11px}
-  .mo-topo .mo-ver{padding:0 8px;font-size:11px}
+  .mo:not([hidden]){flex-direction:column}
+  .mo-side{order:2;width:auto;height:54px;flex-direction:row;justify-content:space-around;padding:0 6px;border-right:0;border-top:1px solid var(--line);overflow-x:auto}
+  .mo-side .mo-logo,.mo-side .mo-sp{display:none}
+  .mo-side button{width:40px;height:40px}
+  .mo-topo{flex-wrap:wrap;gap:6px;padding:8px 10px}
+  .mo-tick{flex:1;min-width:0}
+  .mo-tool{display:none}
+  .mo-dir{border:0;padding:0}
+  .mo-dir .mo-ind,.mo-dir .mo-ver{display:none}
   .mo-corpo{padding:10px}
+  .mo-mg-sub{display:none}
+  .mo-sel-v span{display:none}
   .mo-kpis{grid-template-columns:repeat(2,1fr);gap:6px}
   .mo-k{padding:9px;gap:8px}
   .mo-k u{width:28px;height:28px;font-size:13px}
   .mo-k b{font-size:15px}
-  .mo-card{left:8px!important;right:8px;top:auto!important;bottom:8px;width:auto}
+  .mo-card{left:8px!important;right:8px;top:auto!important;bottom:62px;width:auto}
   .mo-mx-w{max-height:none}
 }
 
@@ -23906,6 +23945,7 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
     return s + num(a, 0);
   }
   function pct(v, c) { return v == null || !isFinite(v) ? '—' : num(v * 100, c == null ? 1 : c) + '%'; }
+  function dataLonga(d) { var m = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'], p = String(d).slice(0, 10).split('-'); return +p[2] + ' de ' + m[+p[1] - 1] + ', 17:00'; }
   function dataBR(d) { if (!d) { return '—'; } var p = String(d).slice(0, 10).split('-'); return p[2] + '/' + p[1]; }
   function cor(n) { return getComputedStyle(root || doc.documentElement).getPropertyValue(n).trim(); }
   /* números curtos da matriz: -61,2M · 1,75B · 690,8K */
@@ -23932,41 +23972,84 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
     });
   }
 
-  /* ---------- montar a tela ---------- */
+  /* ---------- montar a tela (estrutura de terminal: barra lateral, topo com relógios, ativo e vistas) ---------- */
+  var ICO = {
+    matriz: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',
+    strike: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    perfil: '<path d="M3 17c3 0 4-10 9-10s6 10 9 10M3 12h18" />',
+    zonas: '<path d="M3 5h18l-7 8v6l-4-2v-4z"/>',
+    intraday: '<path d="M2 12h4l3-7 4 14 3-7h6"/>',
+    tabela: '<path d="M3 5h18v14H3zM3 10h18M3 15h18M9 5v14"/>',
+    guia: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5"/>',
+    alvo: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
+    grafico: '<path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5"/>',
+    atual: '<path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/>',
+    sair: '<path d="M12 3v8M6.3 7.3a8 8 0 1 0 11.4 0"/>',
+    relogio: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
+    globo: '<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c3 3 3 13 0 16M12 4c-3 3-3 13 0 16"/>',
+    banco: '<path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>'
+  };
+  function ico(n) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICO[n] + '</svg>'; }
+  var VISTAS = [['matriz', 'Matriz GEX'], ['strike', 'GEX por strike'], ['perfil', 'Perfil do gama'], ['zonas', 'Leitura automática'], ['intraday', 'Intraday e dias'], ['tabela', 'Tabela de gregas'], ['guia', 'Como ler']];
+  function nomeVista(a) { var v = VISTAS.filter(function (x) { return x[0] === a; })[0]; return v ? v[1] : ''; }
   function monta() {
     root = doc.createElement('div');
     root.className = 'mo';
     root.hidden = true;
     root.setAttribute('role', 'dialog');
-    root.setAttribute('aria-label', 'Mapa de Opções');
+    root.setAttribute('aria-label', 'MX Opções');
     root.innerHTML =
+      '<aside class="mo-side">' +
+      '<i class="mo-logo" title="MX Opções">Γ</i>' +
+      VISTAS.map(function (v) { return '<button type="button" data-aba="' + v[0] + '" title="' + v[1] + '" aria-label="' + v[1] + '">' + ico(v[0]) + '</button>'; }).join('') +
+      '<span class="mo-sp"></span>' +
+      '<button type="button" class="mo-ind" data-a="indicador" title="Indicador MX Opções no gráfico (liga/desliga)">' + ico('alvo') + '</button>' +
+      '<button type="button" data-a="ver" title="Ver as regiões no gráfico">' + ico('grafico') + '</button>' +
+      '<button type="button" data-a="fecha" title="Sair do MX Opções">' + ico('sair') + '</button>' +
+      '</aside>' +
+      '<div class="mo-main">' +
       '<header class="mo-topo">' +
-      '<div class="mo-tit"><i class="mo-logo">Γ</i><div><b>MX Opções</b><span>Matriz de exposição de gama</span></div></div>' +
-      '<div class="mo-tick"><label class="mo-sel mo-sel-at"><span>Ativo</span><select data-k="ativo">' + ATIVOS.map(function (a) { return '<option>' + a + '</option>'; }).join('') + '<option value="*">Outro…</option></select></label><div class="mo-tk-v"></div></div>' +
-      '<label class="mo-sel"><span>Vencimento</span><select data-k="venc"><option value="prox">Mais próximo</option></select></label>' +
-      '<span class="mo-st" role="status"></span>' +
+      '<div class="mo-relog">' +
+      '<div class="mo-rl1"><span title="Horário da B3 (Brasília)">' + ico('relogio') + '<b data-h="b3"></b><small>(B3)</small></span>' +
+      '<span title="Horário deste aparelho">' + ico('globo') + '<b data-h="loc"></b><small data-h="tz"></small></span>' +
+      '<span title="Última atualização do preço">' + ico('atual') + '<b data-h="upd">—</b></span></div>' +
+      '<div class="mo-rl2">' + ico('banco') + '<div><small>Dados das opções salvos</small><b data-h="fech">—</b></div><span class="mo-st" role="status"></span></div>' +
+      '</div>' +
+      '<div class="mo-tick"><i class="mo-tk-logo"></i><div class="mo-tk-mid"><label class="mo-sel mo-sel-at"><span>Ativo</span><select data-k="ativo">' + ATIVOS.map(function (a) { return '<option>' + a + '</option>'; }).join('') + '<option value="*">Outro…</option></select></label><div class="mo-tk-v"></div></div><div class="mo-tk-iv"></div></div>' +
+      '<nav class="mo-tool">' + [['tabela'], ['strike'], ['matriz'], ['zonas'], ['intraday']].map(function (v) { return '<button type="button" data-aba="' + v[0] + '" title="' + nomeVista(v[0]) + '">' + ico(v[0]) + '</button>'; }).join('') + '</nav>' +
+      '<div class="mo-dir">' +
       '<button type="button" class="mo-bt mo-ind" data-a="indicador" title="Zonas de compra e venda, flip, max pain e perfil de GEX desenhados no gráfico">Indicador no gráfico</button>' +
       '<button type="button" class="mo-bt mo-ver" data-a="ver" title="Abre o gráfico do ativo no terminal com o indicador ligado"><span class="mo-lg">Ver no </span>Gráfico ↗</button>' +
-      '<button type="button" class="mo-bt mo-ic" data-a="atualiza" aria-label="Atualizar">↻</button>' +
       '<button type="button" class="mo-bt mo-ic" data-a="fecha" aria-label="Fechar">✕</button>' +
+      '</div>' +
       '</header>' +
       '<div class="mo-corpo">' +
+      '<div class="mo-migalha"><span><a data-aba="matriz">MX Opções</a> / ' + ico('matriz') + '<b class="mo-mg-nome">Matriz GEX</b></span>' +
+      '<em class="mo-mg-sub">Matriz de exposição gama com múltiplos vencimentos</em>' +
+      '<label class="mo-sel mo-sel-v"><span>Vencimento</span><select data-k="venc"><option value="prox">Mais próximo</option></select></label></div>' +
       '<p class="mo-aviso" hidden></p>' +
       '<section class="mo-kpis"></section>' +
       '<section class="mo-niveis"></section>' +
       '<section class="mo-leitura"></section>' +
-      '<nav class="mo-abas" role="tablist">' +
-      [['matriz', '▦ Matriz de vencimentos'], ['strike', 'Por strike'], ['perfil', 'Perfil do gama'], ['zonas', 'Leitura automática'], ['intraday', 'Intraday e dias'], ['tabela', 'Gregas'], ['guia', 'Como ler']].map(function (a) {
-        return '<button type="button" role="tab" data-aba="' + a[0] + '">' + a[1] + '</button>';
-      }).join('') + '</nav>' +
       '<section class="mo-painel"></section>' +
-      '</div><div class="mo-card" hidden></div>';
+      '</div></div><div class="mo-card" hidden></div>';
     doc.body.appendChild(root);
     root.addEventListener('click', clique);
     root.addEventListener('change', muda);
     root.querySelector('.mo-corpo').addEventListener('scroll', function () { if (global.innerWidth > 640) { escondeCard(); } }, { passive: true });
     doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && root && !root.hidden) { fecha(); } });
     global.addEventListener('resize', function () { if (root && !root.hidden) { desenhaPainel(); } });
+  }
+  /* relógios do topo */
+  var fioRel = 0;
+  function relogios() {
+    if (!root || root.hidden) { return; }
+    var agora = new Date(), f = function (d, tz) { try { return d.toLocaleTimeString('pt-BR', tz ? { timeZone: tz } : {}); } catch (e) { return d.toLocaleTimeString('pt-BR'); } };
+    q('[data-h="b3"]').textContent = f(agora, 'America/Sao_Paulo');
+    q('[data-h="loc"]').textContent = f(agora);
+    var off = -agora.getTimezoneOffset() / 60;
+    q('[data-h="tz"]').textContent = '(GMT' + (off >= 0 ? '+' : '') + off + ')';
+    q('[data-h="upd"]').textContent = st.spotHora ? f(new Date(st.spotHora), 'America/Sao_Paulo') : '—';
   }
   function q(s) { return root.querySelector(s); }
 
@@ -24004,7 +24087,7 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
         if (ATIVOS.indexOf(v) < 0) { var op = doc.createElement('option'); op.textContent = v; e.target.insertBefore(op, e.target.lastChild); }
         e.target.value = v;
       }
-      st.ativo = v; st.escolha = 'prox'; st.vencs = []; st.fotos = null; salva();
+      st.ativo = v; st.escolha = 'prox'; st.vencs = []; st.fotos = null; st.ivr = null; salva();
       carregaVencs();
     }
     if (k === 'venc') { escolheVenc(e.target.value); }
@@ -24047,12 +24130,26 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
     }, Promise.resolve()).then(function () {
       if (ativo !== st.ativo) { return; }
       st.todas = junto; st.spotHora = junto.spotHora; st.carregando = false;
-      aplicaEscolha(); recalcula();
+      aplicaEscolha(); recalcula(); carregaIvr();
       if (st.aba === 'intraday') { carregaFotos(); }
     }).catch(function (j) {
       if (ativo !== st.ativo) { return; }
       st.carregando = false; st.erro = (j && j.erro) || 'Não deu para buscar as opções.'; st.todas = null; st.dados = null; st.R = null; st.MX = null; status(); pintaTudo();
     });
+  }
+  /* IV Rank pelas fotos guardadas no servidor (precisa de pelo menos 5 dias de histórico) */
+  function carregaIvr() {
+    var ativo = st.ativo;
+    pede({ acao: 'fotos', ativo: ativo, grupo: 'prox', dias: 30 }).then(function (r) {
+      if (ativo !== st.ativo) { return; }
+      var f = (r.fotos || []).filter(function (x) { return x.iv_atm > 0; }), dias = {};
+      f.forEach(function (x) { dias[String(x.ts).slice(0, 10)] = 1; });
+      var cur = st.MX && st.MX.linhas[0] ? st.MX.linhas[0].iv : null;
+      if (Object.keys(dias).length < 5 || !cur) { st.ivr = null; return; }
+      var lo = cur, hi = cur; f.forEach(function (x) { lo = Math.min(lo, x.iv_atm); hi = Math.max(hi, x.iv_atm); });
+      st.ivr = hi > lo ? (cur - lo) / (hi - lo) * 100 : 50;
+      pintaTudo();
+    }).catch(function () {});
   }
   function aplicaEscolha() {
     var T = st.todas; if (!T) { return; }
@@ -24097,11 +24194,15 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
     if (st.erro) { s.textContent = 'Sem dados'; s.setAttribute('data-k', 'e'); return; }
     if (!d) { s.textContent = ''; return; }
     var h = st.spotHora ? new Date(st.spotHora).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
-    s.innerHTML = '<i></i>Ao vivo' + (h ? ' · ' + h : '') + ' · posições de ' + dataBR(d.oiData);
+    s.innerHTML = '<i></i>Ao vivo';
+    q('[data-h="fech"]').textContent = d.dataFechamento ? dataLonga(d.dataFechamento) : dataBR(d.oiData);
+    q('.mo-tk-logo').textContent = st.ativo.slice(0, 2);
+    var ivx = st.MX && st.MX.linhas[0] ? st.MX.linhas[0].iv : (st.R ? st.R.ivAtm : null);
+    q('.mo-tk-iv').innerHTML = '<b>IVR ' + (st.ivr != null ? Math.round(st.ivr) : '—') + '</b><small>IVx ' + (ivx ? num(ivx * 100, 1) : '—') + '</small>';
+    relogios();
     s.setAttribute('data-k', 'v');
     var tk = q('.mo-tk-v'), vr = d.spotAnterior ? d.spot / d.spotAnterior - 1 : null;
-    tk.innerHTML = '<b>' + num(d.spot) + '</b>' + (vr != null ? '<span class="' + (vr >= 0 ? 'p' : 'n') + '">' + (vr >= 0 ? '+' : '') + pct(vr, 2) + '</span>' : '') +
-      (st.R && st.R.ivAtm ? '<em>IV ' + num(st.R.ivAtm * 100, 1) + '</em>' : '');
+    tk.innerHTML = '<b>' + num(d.spot) + '</b>' + (vr != null ? '<span class="' + (vr >= 0 ? 'p' : 'n') + '">' + (d.spot - d.spotAnterior >= 0 ? '+' : '') + num(d.spot - d.spotAnterior) + ' ' + (vr >= 0 ? '+' : '') + pct(vr, 2) + '</span>' : '');
   }
   function kpi(nome, valor, sub, ajuda, tom, ic) {
     return '<div class="mo-k"' + (tom ? ' data-tom="' + tom + '"' : '') + ' title="' + esc(ajuda) + '">' + (ic ? '<u>' + ic + '</u>' : '') +
@@ -24125,12 +24226,12 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
     var S = R.spot, t = R.totais, X = st.MX, ult = X && X.linhas.length ? X.linhas[X.linhas.length - 1] : null, pri = X && X.linhas[0];
     var ivMed = X ? X.ivMedia : null;
     k.innerHTML =
-      kpi('Preço', num(S), st.dados.spotAnterior ? (S >= st.dados.spotAnterior ? '+' : '') + pct(S / st.dados.spotAnterior - 1, 2) + ' no dia' : '', 'Preço do ativo usado em todas as contas (atualiza a cada 20 s).', null, '$') +
-      kpi('IV média', ivMed != null ? num(ivMed * 100, 1) : '—', pri && pri.iv ? 'próximo venc. ' + num(pri.iv * 100, 1) : '', 'Média da volatilidade implícita no dinheiro dos vencimentos da matriz.', 'cy', '≋') +
-      kpi('Movimento esperado', pri && pri.mov ? '±' + num(pri.mov) : '—', pri && pri.mov ? '±' + pct(pri.mov / S, 2) + ' até ' + dataBR(pri.v) : '', 'Preço × IV no dinheiro × raiz do tempo até o vencimento mais próximo (1 desvio).', null, '↕') +
-      kpi('Skew C/P', pri && pri.skew != null ? (pri.skew >= 0 ? '+' : '') + pct(pri.skew, 0) : '—', pri && pri.skew != null ? (pri.skew < 0 ? 'puts mais caras (proteção)' : 'calls mais caras') : '', 'IV da call 5% acima ÷ IV da put 5% abaixo − 1. Negativo: o mercado paga mais por proteção.', pri && pri.skew < 0 ? 'neg' : 'pos', '⇄') +
-      kpi('GEX total', ult ? cpt(ult.c.gex) : cpt(t.gex), ult ? 'Δ dia ' + cpt(ult.c.dGex) : '', 'GEX somado dos vencimentos da matriz: R$ que os market makers compram/vendem a cada 1% de movimento.', (ult ? ult.c.gex : t.gex) >= 0 ? 'pos' : 'neg', 'Γ') +
-      kpi('DEX total', ult ? cpt(ult.c.dex) : cpt(t.dex), ult ? 'Δ dia ' + cpt(ult.c.dDex) : '', 'Delta somado das opções em aberto dos vencimentos da matriz, em R$.', (ult ? ult.c.dex : t.dex) >= 0 ? 'pos' : 'neg', 'Δ');
+      kpi('Preço', num(S), st.dados.spotAnterior ? '<span class="' + (S >= st.dados.spotAnterior ? 'p' : 'n') + '">' + (S >= st.dados.spotAnterior ? '+' : '') + num(S - st.dados.spotAnterior) + ' ' + (S >= st.dados.spotAnterior ? '+' : '') + pct(S / st.dados.spotAnterior - 1, 2) + '</span>' : '', 'Preço do ativo usado em todas as contas (atualiza a cada 20 s).', null, '$') +
+      kpi('IVR', st.ivr != null ? String(Math.round(st.ivr)) : '—', st.ivr != null ? 'posição da IV na faixa guardada' : 'histórico em formação', 'IV Rank: onde a IV de hoje está entre a menor e a maior IV guardadas pelo servidor (0 = mínima, 100 = máxima).', 'cy', '▥') +
+      kpi('IVX médio', ivMed != null ? num(ivMed * 100, 1) : '—', pri && pri.iv ? 'próximo venc.: ' + num(pri.iv * 100, 1) : '', 'Média da volatilidade implícita no dinheiro dos vencimentos da matriz.', 'or', '⟋') +
+      kpi('Assimetria C/P', pri && pri.skew != null ? (pri.skew >= 0 ? '+' : '') + pct(pri.skew, 0) : '—', 'Preços', 'IV da call 5% acima ÷ IV da put 5% abaixo − 1. Negativo: o mercado paga mais por proteção.', pri && pri.skew < 0 ? 'neg' : 'pos', '⇄') +
+      kpi('GEX total', ult ? cpt(ult.c.gex) : cpt(t.gex), ult ? '<span class="n">Δ: ' + cpt(ult.c.dGex) + '</span>' : '', 'GEX somado dos vencimentos da matriz: R$ que os market makers compram/vendem a cada 1% de movimento.', (ult ? ult.c.gex : t.gex) >= 0 ? 'pos' : 'neg', 'Γ') +
+      kpi('DEX total', ult ? cpt(ult.c.dex) : cpt(t.dex), ult ? '<span class="n">Δ: ' + cpt(ult.c.dDex) + '</span>' : '', 'Delta somado das opções em aberto dos vencimentos da matriz, em R$.', (ult ? ult.c.dex : t.dex) >= 0 ? 'pos' : 'neg', 'Δ');
     var vt = st.dados.vencs.length > 1 ? 'próximos ' + st.dados.vencs.length + ' vencimentos' : 'venc. ' + dataBR(st.dados.vencs[0]);
     nv.innerHTML = '<span class="mo-nv-t">Níveis · ' + vt + '</span>' +
       nivel('Regime', R.regime === 'positivo' ? 'Gama +' : 'Gama −', 'GEX positivo: mercado amortecido. Negativo: movimentos acelerados.', R.regime === 'positivo' ? 'pos' : 'neg') +
@@ -24167,7 +24268,10 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
 
   /* ---------- painel (abas) ---------- */
   function pintaAbas() {
-    Array.prototype.forEach.call(root.querySelectorAll('[data-aba]'), function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-aba') === st.aba)); });
+    Array.prototype.forEach.call(root.querySelectorAll('button[data-aba]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-aba') === st.aba)); });
+    root.setAttribute('data-vista', st.aba);
+    q('.mo-mg-nome').textContent = nomeVista(st.aba);
+    q('.mo-migalha svg').innerHTML = ICO[st.aba] || ICO.matriz;
   }
   function chips(lista, attr, atual) {
     return '<div class="mo-chips">' + lista.map(function (m) { return '<button type="button" data-' + attr + '="' + m[0] + '" aria-pressed="' + String(String(m[0]) === String(atual)) + '">' + m[1] + '</button>'; }).join('') + '</div>';
@@ -24280,12 +24384,12 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
   function lvl(v, cls) { return '<td class="mx-l ' + cls + '"><span>' + (v ? num(v) : '—') + '</span></td>'; }
   function matrizHtml() {
     var X = st.MX, S = X.spot;
-    var h = '<div class="mo-mx-cab"><span><i>MX Opções</i> / ▦ Matriz GEX</span><em>Toque numa linha para ver os níveis · Acumulado = este vencimento e todos os anteriores</em></div>' +
+    var h = '<p class="mo-mx-dica">Toque numa linha para ver os níveis · Cumulativo = este vencimento e todos os anteriores</p>' +
       '<div class="mo-mx-w"><table class="mo-mx"><thead><tr class="g">' +
-      '<th rowspan="2" class="sx">Vencimento<br><button type="button" class="mx-at" data-a="atualiza" title="Atualizar">⟳</button></th><th colspan="4" class="g-iv"><span>〽 IV &amp; Skew</span></th><th colspan="8" class="g-cum"><span>Σ Acumulado</span></th><th colspan="6" class="g-iso"><span>◎ Isolado</span></th></tr><tr>' +
-      '<th title="Volatilidade implícita no dinheiro">IV</th><th title="Movimento esperado até o vencimento (1 desvio)">Mov. esp.</th><th title="Strikes em que a put tem delta −0,20 e a call delta +0,20">Δ20</th><th title="IV call 5% acima ÷ IV put 5% abaixo − 1">Skew C/P</th>' +
-      '<th class="gc">Perfil</th><th>GEX líq.</th><th>ΔGEX</th><th>DEX</th><th>ΔDEX</th><th title="Put wall: suporte">PI</th><th title="Gamma flip (High Volatility Level)">HVL</th><th title="Call wall: resistência">C1</th>' +
-      '<th class="gi">OI%</th><th>GEX líq.</th><th>ΔGEX</th><th>DEX</th><th>ΔDEX</th><th>Perfil</th></tr></thead><tbody>';
+      '<th rowspan="2" class="sx">Termo<br><button type="button" class="mx-at" data-a="atualiza" title="Atualizar">⟳</button></th><th colspan="4" class="g-iv"><span>〽 IVX e assimetria</span></th><th colspan="8" class="g-cum"><span>Σ Cumulativo</span></th><th colspan="6" class="g-iso"><span>◎ Independente</span></th></tr><tr>' +
+      '<th title="Volatilidade implícita no dinheiro">IVX</th><th title="Break-even move: movimento esperado até o vencimento (1 desvio)">BEM ⚙</th><th title="Strikes em que a put tem delta −0,20 e a call delta +0,20">Δ20 ⚙</th><th title="IV call 5% acima ÷ IV put 5% abaixo − 1">Assimetria<br>C/P</th>' +
+      '<th class="gc">Perfil</th><th>NetGEX</th><th>ΔGEX</th><th>DEX</th><th>ΔDEX</th><th title="Put wall: suporte">P1</th><th title="Gamma flip (High Volatility Level)">HVL</th><th title="Call wall: resistência">C1</th>' +
+      '<th class="gi">OI%</th><th>NetGEX</th><th>ΔGEX</th><th>DEX</th><th>ΔDEX</th><th>Perfil</th></tr></thead><tbody>';
     X.linhas.forEach(function (l) {
       var sel = st.dados.vencs.length === 1 && st.dados.vencs[0] === l.v;
       h += '<tr data-v="' + l.v + '"' + (sel ? ' class="sel"' : '') + '>' +
@@ -24307,15 +24411,15 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
     var c = l.c;
     if (c.c1 && S > c.c1) { return ['pos', 'Acima do C1: rompeu a maior resistência de calls']; }
     if (c.hvl && S >= c.hvl) { return ['pos', 'Acima do HVL: gama positivo, mercado mais travado entre PI e C1']; }
-    if (c.pi && S < c.pi) { return ['neg', 'Abaixo do PI: perdeu o maior suporte de puts, gama negativo forte']; }
-    if (c.hvl) { return ['neg', 'Abaixo do HVL, acima do PI: zona de transição negativa']; }
+    if (c.pi && S < c.pi) { return ['neg', 'Abaixo do P1: perdeu o maior suporte de puts, gama negativo forte']; }
+    if (c.hvl) { return ['neg', 'Abaixo do HVL, acima do P1: zona de transição negativa']; }
     return [c.regime === 'positivo' ? 'pos' : 'neg', 'Gama ' + c.regime];
   }
   function mostraCard(v, tr) {
     var X = st.MX; if (!X) { return; }
     var l = X.linhas.filter(function (x) { return x.v === v; })[0]; if (!l) { return; }
     var S = X.spot, sit = situacao(S, l), card = q('.mo-card');
-    var niv = [['C1', l.c.c1, 'c1'], ['HVL', l.c.hvl, 'hvl'], [st.ativo, S, 'px'], ['PI', l.c.pi, 'pi']].filter(function (n) { return n[1]; })
+    var niv = [['C1', l.c.c1, 'c1'], ['HVL', l.c.hvl, 'hvl'], [st.ativo, S, 'px'], ['P1', l.c.pi, 'pi']].filter(function (n) { return n[1]; })
       .sort(function (a, b) { return b[1] - a[1]; });
     card.innerHTML = '<div class="mc-top"><b>' + esc(st.ativo) + '</b><span class="mc-venc">' + dataBR(l.v) + ' · ' + l.dte + ' DTE</span><button type="button" data-a="card-x" aria-label="Fechar">✕</button></div>' +
       '<p class="mc-sit" data-t="' + sit[0] + '">● ' + sit[1] + '</p>' +
@@ -24557,10 +24661,10 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
       }).join('') + '</div><p class="mo-leg">Zonas de interesse calculadas pelos dados de opções, não são recomendação de compra ou venda. Confirme com o seu operacional.</p></div>';
   }
   function pintaInd() {
-    var b = root && q('[data-a="indicador"]'), I = global.MXOpcoesIndicador;
+    var b = root && q('.mo-dir [data-a="indicador"]'), I = global.MXOpcoesIndicador;
     if (!b || !I) { return; }
     var on = I.ligado();
-    b.setAttribute('aria-pressed', String(on));
+    Array.prototype.forEach.call(root.querySelectorAll('[data-a="indicador"]'), function (x) { x.setAttribute('aria-pressed', String(on)); });
     b.innerHTML = '<span class="mo-lg">Indicador no gráfico: </span><span class="mo-cu">Indicador </span>' + (on ? 'ligado' : 'desligado');
   }
   /* liga o indicador, troca o terminal para o gráfico do ativo e fecha o mapa */
@@ -24613,13 +24717,14 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
     pintaAbas();
     if (!st.dados || st.dados.ativo !== st.ativo) { carregaVencs(); } else { recalcula(); }
     clearInterval(fioSpot); fioSpot = setInterval(atualizaSpot, 20000);
+    clearInterval(fioRel); fioRel = setInterval(relogios, 1000); relogios();
     clearInterval(fioMapa); fioMapa = setInterval(function () { carregaMapa(false); }, 15 * 60000);
   }
   function fecha() {
     if (!root) { return; }
     root.hidden = true; escondeCard();
     doc.documentElement.classList.remove('mo-aberto');
-    clearInterval(fioSpot); clearInterval(fioMapa);
+    clearInterval(fioSpot); clearInterval(fioMapa); clearInterval(fioRel);
   }
 
   /* entradas: menu (≡) e botão Γ na barra da direita */
