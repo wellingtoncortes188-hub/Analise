@@ -18508,11 +18508,27 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       .map(function (s) { return { id: s.id, b: s.label, q: s.note || '', c: s.prec, fonte: 'AwesomeAPI' }; });
   }
 
+  /* Ações e índices da B3 (brapi): lista por volume quando carregada; antes disso, os principais */
+  var B3_PADRAO = ['PETR4', 'VALE3', 'ITUB4', 'BBAS3', 'BBDC4', 'B3SA3', 'ABEV3', 'WEGE3', 'BOVA11', 'MGLU3', 'PETR3', 'ITSA4'], b3L = null;
+  function b3Item(sym) {
+    var id = typeof sym === 'string' ? sym : sym.id;
+    var d = typeof sym === 'string' ? (global.MXData.b3 && global.MXData.bySymbol(id)) || { id: id } : sym;
+    if (d.last > 0 && !precos[id]) { precos[id] = { p: d.last, pct: +d.changePct || 0 }; }
+    var nm = String(d.name || (d.cat === 'indices' ? 'Índice' : 'Ação')).replace(/\s+(S\.?\/?A\.?|SA)\.?$/i, '');
+    if (nm.length > 18) { nm = nm.slice(0, 17).trim() + '…'; }
+    return { id: id, b: d.label || id, q: nm, nome: d.name || '', c: 2, fonte: 'B3' };
+  }
+  function deB3() {
+    var l = b3L ? b3L.indexes.concat(b3L.stocks) : B3_PADRAO.concat(['^BVSP']);
+    return l.map(b3Item);
+  }
+  function ehB3(id) { return !!(global.MXData.b3 && global.MXData.b3.isB3(id)); }
   function grupos() {
     var g = [], f = favs();
     if (f.length) {
       g.push({ nome: 'Favoritos', itens: f.map(function (id) { return item(id); }).filter(Boolean) });
     }
+    if (global.MXData.b3) { g.push({ nome: 'Ações B3', itens: deB3() }); }
     g.push({ nome: 'Índices (EUA)', itens: deFonte('indices'), nota: 'Pelos ETFs que espelham cada índice' });
     g.push({ nome: 'Commodities', itens: deFonte('commodities').concat(
       (catalogo || []).filter(function (s) { return OURO[s.b] && s.q === 'USDT'; })) });
@@ -18534,6 +18550,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function item(id) {
     var c = (catalogo || []).filter(function (s) { return s.id === id; })[0];
     if (c) { return c; }
+    if (ehB3(id)) { return b3Item(id); }
     var f = ((global.MXFonte && global.MXFonte.ativos && global.MXFonte.ativos()) || [])
       .filter(function (a) { return a.id === id; })[0];
     if (f) { return { id: f.id, b: f.label, q: f.nota, c: f.prec, fonte: 'Twelve Data' }; }
@@ -18588,6 +18605,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     b.oninput = function () { busca = b.value.trim().toLowerCase(); pinta(); };
     doc.addEventListener('keydown', esc, true);
 
+    if (global.MXData.b3) {
+      global.MXData.b3.list().then(function (l) { b3L = l; if (caixa) { pinta(); } }).catch(function () {});
+    }
     if (catalogo) { pinta(); }
     else {
       carrega().then(pinta).catch(function () {
@@ -18622,10 +18642,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         g.itens.forEach(function (i) {
           if (vistos[i.id]) { return; }
           vistos[i.id] = 1;
-          var alvo = (i.id + ' ' + (i.b || '') + ' ' + (i.q || '')).toLowerCase();
+          var alvo = (i.id + ' ' + (i.b || '') + ' ' + (i.q || '') + ' ' + (i.nome || '')).toLowerCase();
           if (alvo.indexOf(busca) >= 0) { todos.push(i); }
         });
       });
+      /* código no formato da bolsa (PETR4, BOVA11) que ainda não está na lista: oferece direto */
+      var cod = busca.toUpperCase().replace(/[^A-Z0-9^]/g, '');
+      if (cod === 'IBOV') { cod = '^BVSP'; }
+      if (ehB3(cod) && !vistos[cod]) { todos.unshift(b3Item(cod)); }
       rail.hidden = true;
       lista.innerHTML = todos.length
         ? cartoes(todos.slice(0, 120), atualId, f)
