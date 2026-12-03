@@ -3702,10 +3702,46 @@ html.mo-aberto{overflow:hidden}
   .mo-tit span{display:none}
   .mo-sel select{min-width:96px}
   .mo-st{order:9;flex-basis:100%}
-  .mo-bt[data-a="grafico"]{padding:0 8px;font-size:12px}
+  .mo-bt[data-a="indicador"]{padding:0 8px;font-size:12px}
   .mo-corpo{padding:10px}
   .mo-kpis{grid-template-columns:repeat(2,1fr)}
   .mo-k b{font-size:15px}
+}
+.mo-ind[aria-pressed="true"]{border-color:#13a06f;color:#13a06f}
+.mo-auto{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);display:flex;flex-direction:column;gap:8px}
+.mo-auto-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between}
+.mo-auto-top b{font-size:14px}
+.mo-sinal{padding:4px 10px;border-radius:14px;font-size:12px;font-weight:700;background:rgba(var(--ink-rgb),.06)}
+.mo-sinal[data-k="compra"]{background:rgba(19,160,111,.14);color:#13a06f}
+.mo-sinal[data-k="venda"]{background:rgba(226,71,75,.14);color:#e2474b}
+.mo-sinal[data-k="flip"]{background:rgba(124,92,255,.14);color:#7c5cff}
+.mo-sinal[data-k="alerta"]{background:rgba(201,151,63,.16);color:#a77a2b}
+.mo-auto-reg{margin:0;font-size:12.5px;color:var(--muted)}
+.mo-zonas{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.mo-z{position:relative;padding:10px 12px;border-radius:10px;border:1px solid var(--line);border-left:4px solid #13a06f}
+.mo-z[data-t="venda"]{border-left-color:#e2474b}
+.mo-z div{display:flex;flex-direction:column}
+.mo-z div b{font-size:13px}
+.mo-z div span{font-variant-numeric:tabular-nums;font-weight:700;font-size:15px}
+.mo-z i{position:absolute;top:10px;right:10px;font-style:normal;font-size:10.5px;font-weight:800;text-transform:uppercase;padding:2px 8px;border-radius:10px;background:rgba(var(--ink-rgb),.07)}
+.mo-z[data-f="forte"] i{background:#13a06f;color:#fff}
+.mo-z[data-t="venda"][data-f="forte"] i{background:#e2474b}
+.mo-z ul{margin:6px 0 0;padding-left:16px;font-size:11.5px;color:var(--muted);line-height:1.45}
+.oi-selo{position:absolute;left:8px;bottom:34px;z-index:5;display:flex;flex-direction:column;align-items:flex-start;gap:2px;max-width:min(280px,62%);padding:6px 9px;border-radius:10px;border:1px solid var(--line);background:rgba(var(--surface-rgb),.92);backdrop-filter:blur(6px);color:var(--text);font:inherit;font-size:11.5px;text-align:left;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.oi-selo[hidden]{display:none}
+.oi-selo b{font-size:11px;letter-spacing:.03em;color:var(--gold)}
+.oi-selo span{color:var(--muted)}
+.oi-selo .oi-reg[data-r="positivo"]{color:#13a06f;font-weight:700}
+.oi-selo .oi-reg[data-r="negativo"]{color:#e2474b;font-weight:700}
+.oi-selo .oi-sin{color:var(--text);font-weight:600;font-size:11px;line-height:1.3}
+.oi-selo[data-k="compra"]{border-color:#13a06f}
+.oi-selo[data-k="venda"]{border-color:#e2474b}
+.oi-selo .oi-cur{display:none;color:var(--text);font-weight:600}
+@media (max-width:640px){
+  .oi-selo{flex-direction:row;flex-wrap:wrap;gap:2px 6px;max-width:72%;padding:5px 8px;font-size:10.5px;bottom:30px}
+  .oi-selo b{flex-basis:100%;font-size:10px}
+  .oi-selo .oi-sin{display:none}
+  .oi-selo .oi-cur{display:inline}
 }
 </style>
 </head>
@@ -23706,7 +23742,7 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
       '<label class="mo-sel"><span>Ativo</span><select data-k="ativo">' + ATIVOS.map(function (a) { return '<option>' + a + '</option>'; }).join('') + '<option value="*">Outro…</option></select></label>' +
       '<label class="mo-sel"><span>Vencimento</span><select data-k="venc"><option value="prox">Mais próximo</option></select></label>' +
       '<span class="mo-st" role="status"></span>' +
-      '<button type="button" class="mo-bt" data-a="grafico" title="Desenhar flip, paredes e max pain no gráfico">Levar ao gráfico</button>' +
+      '<button type="button" class="mo-bt mo-ind" data-a="indicador" title="Zonas de compra e venda, flip, max pain e perfil de GEX desenhados no gráfico">Indicador no gráfico</button>' +
       '<button type="button" class="mo-bt mo-ic" data-a="atualiza" aria-label="Atualizar">↻</button>' +
       '<button type="button" class="mo-bt mo-ic" data-a="fecha" aria-label="Fechar">✕</button>' +
       '</header>' +
@@ -23740,7 +23776,7 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
     var a = b.getAttribute('data-a');
     if (a === 'fecha') { fecha(); }
     if (a === 'atualiza') { carregaMapa(true); }
-    if (a === 'grafico') { levaGrafico(); }
+    if (a === 'indicador') { alternaIndicador(); }
   }
   function muda(e) {
     var k = e.target.getAttribute('data-k');
@@ -23797,7 +23833,6 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
     M = M || global.MXOpcoesMotor;
     st.R = M.calcula({ spot: st.dados.spot, series: st.dados.series });
     pintaTudo();
-    if (st.linhas.length) { levaGrafico(true); }
   }
   function carregaFotos() {
     var grupo = st.escolha === 'todos' ? 'todos' : 'prox';
@@ -23849,7 +23884,8 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
       kpi('Put/Call (OI)', R.pcrOi != null ? num(R.pcrOi) : '—', R.pcrVol != null ? 'volume ' + num(R.pcrVol) : '', 'Contratos de put em aberto ÷ contratos de call.') +
       kpi('Movimento esperado', R.movimento ? '±' + num(R.movimento) : '—', R.ivAtm ? 'IV no dinheiro ' + pct(R.ivAtm) : '', 'Preço × volatilidade implícita no dinheiro × raiz do tempo até o vencimento mais próximo (1 desvio).') +
       kpi('Variação do dia', rs(t.dGex), 'GEX das posições novas', 'GEX só dos contratos que entraram (+) ou saíram (−) no último pregão.', t.dGex >= 0 ? 'pos' : 'neg');
-    l.innerHTML = '<p>' + leitura(R) + '</p>';
+    l.innerHTML = '<p>' + leitura(R) + '</p>' + automatica(R);
+    pintaInd();
     desenhaPainel();
   }
   function leitura(R) {
@@ -24105,23 +24141,39 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
       '<li>Na B3 não há opções de WIN: para o índice use IBOV ou BOVA11 (menos líquidas).</li></ul></div>';
   }
 
-  /* ---------- levar ao gráfico ---------- */
-  function levaGrafico(silencio) {
-    var A = global.MXApp, api = A && A.api;
-    if (!api || !api.priceLine || !st.R) { return; }
-    st.linhas.forEach(function (l) { api.dropPriceLine(l); });
-    st.linhas = [];
-    var simb = String((A.estado() || {}).sym || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-    var alvo = st.ativo === 'IBOV' ? /^(IBOV|BVSP|BRA50)/ : new RegExp('^' + st.ativo);
-    if (!alvo.test(simb)) {
-      if (!silencio && global.MXShell && global.MXShell.toast) { global.MXShell.toast('Abra o gráfico de ' + st.ativo + ' para levar os níveis.'); }
-      return;
+  /* ---------- leitura automática (mesmas zonas do indicador do gráfico) ---------- */
+  function automatica(R) {
+    var I = global.MXOpcoesIndicador;
+    if (!I) { return ''; }
+    var dias = st.dados && st.dados.vencs && st.dados.vencs[0] ? Math.max(0, (Date.parse(st.dados.vencs[0] + 'T20:00:00Z') - Date.now()) / 864e5) : null;
+    var Z = I.zonas(R, { dias: dias });
+    var zs = Z.zonas.slice().sort(function (a, b) { return b.nivel - a.nivel; });
+    return '<div class="mo-auto"><div class="mo-auto-top"><b>Leitura automática</b><span class="mo-sinal" data-k="' + Z.sinal.tipo + '">' + esc(Z.sinal.texto) + '</span></div>' +
+      '<p class="mo-auto-reg">' + esc(Z.leitura) + '</p><div class="mo-zonas">' +
+      zs.map(function (q) {
+        return '<div class="mo-z" data-t="' + q.tipo + '" data-f="' + q.forca + '"><div><b>' + (q.tipo === 'compra' ? 'Zona de compra' : 'Zona de venda') + '</b><span>' + num(q.lo) + ' – ' + num(q.hi) + '</span></div>' +
+          '<i>' + q.forca + '</i><ul>' + q.motivos.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul></div>';
+      }).join('') + '</div><p class="mo-leg">Zonas de interesse calculadas pelos dados de opções, não são recomendação de compra ou venda. Confirme com o seu operacional.</p></div>';
+  }
+  function pintaInd() {
+    var b = root && q('[data-a="indicador"]'), I = global.MXOpcoesIndicador;
+    if (!b || !I) { return; }
+    var on = I.ligado();
+    b.setAttribute('aria-pressed', String(on));
+    b.textContent = on ? 'Indicador no gráfico: ligado' : 'Indicador no gráfico: desligado';
+  }
+  function alternaIndicador() {
+    var I = global.MXOpcoesIndicador;
+    if (!I) { return; }
+    var on = I.liga(!I.ligado());
+    pintaInd();
+    if (!on) { if (global.MXShell && global.MXShell.toast) { global.MXShell.toast('Indicador MX Opções desligado.'); } return; }
+    var A = global.MXApp, simb = String((A && A.estado && A.estado().sym) || '');
+    var mesmo = simb === st.ativo || (st.ativo === 'IBOV' && simb === '^BVSP');
+    if (mesmo && st.dados) { I.usa(st.ativo, st.dados); fecha(); }
+    if (global.MXShell && global.MXShell.toast) {
+      global.MXShell.toast(mesmo ? 'Zonas desenhadas no gráfico de ' + st.ativo + '.' : 'Indicador ligado: abra o gráfico de ' + st.ativo + ' (ou de outro ativo da B3 com opções).');
     }
-    var R = st.R;
-    [[R.flip, '#7c5cff', 'Gamma flip'], [R.callWall, '#13a06f', 'Call wall'], [R.putWall, '#e2474b', 'Put wall'], [R.maxPain, '#8a8f98', 'Max pain']].forEach(function (n) {
-      if (n[0] > 0) { st.linhas.push(api.priceLine(n[0], { color: n[1], lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: n[2] })); }
-    });
-    if (!silencio) { fecha(); if (global.MXShell && global.MXShell.toast) { global.MXShell.toast('Flip, paredes e max pain desenhados no gráfico.'); } }
   }
 
   /* ---------- abrir / fechar ---------- */
@@ -24171,7 +24223,270 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
   }
   var tent = 0, fio = setInterval(function () { entradas(); if (++tent > 40 || (doc.querySelector('.nv-mo') && doc.querySelector('.rr-mo'))) { clearInterval(fio); } }, 500);
 
-  global.MXMapaOpcoes = { abre: abre, fecha: fecha, estado: function () { return st; }, recalcula: recalcula };
+  global.MXMapaOpcoes = { abre: abre, fecha: fecha, estado: function () { return st; }, recalcula: recalcula, pede: pede };
+})(window);
+</script>
+<script>/* n34 — Indicador "MX Opções" no gráfico.
+   Faz sozinho a leitura do mercado de opções do ativo do gráfico (ações e índices da B3) e desenha:
+   - zonas de compra (suportes de gama de puts abaixo do preço) e de venda (resistências de gama de calls acima),
+     cada uma com força fraca / média / forte conforme quantos fatores concordam;
+   - gamma flip, max pain e os limites do movimento esperado (±1 desvio);
+   - o perfil de GEX por strike na lateral direita.
+   Um selo no canto do gráfico resume o regime e o que o preço está fazendo agora; tocar nele abre o Mapa de Opções.
+   Liga/desliga: MXOpcoesIndicador.liga(true|false) ou o botão no Mapa de Opções (fica salvo no aparelho). */
+(function (global) {
+  'use strict';
+  var doc = global.document, LS = 'mx360.opcoes.ind.v1';
+  var st = { on: true, sym: '', ativo: '', dados: null, R: null, Z: null, erro: '', carregando: false, cache: {} };
+  try { var sv = JSON.parse(localStorage.getItem(LS) || '{}'); if (sv.on === false) { st.on = false; } } catch (e) {}
+
+  function num(v, c) { return v == null || !isFinite(v) ? '—' : (+v).toLocaleString('pt-BR', { minimumFractionDigits: c == null ? 2 : c, maximumFractionDigits: c == null ? 2 : c }); }
+  function api() { return global.MXApp && global.MXApp.api; }
+  function simbolo() { var A = global.MXApp; return A && A.estado ? String((A.estado() || {}).sym || '') : ''; }
+  function ativoDe(sym) {
+    if (!sym) { return ''; }
+    if (sym === '^BVSP') { return 'IBOV'; }
+    var b3 = global.MXData && global.MXData.b3;
+    return b3 && b3.isB3(sym) && /^[A-Z]{4}[0-9]{1,2}$/.test(sym) ? sym : '';
+  }
+
+  /* ---------- leitura automática: zonas e sinal ---------- */
+  function zonas(R, opc) {
+    opc = opc || {};
+    var S = R.spot, mov = R.movimento > 0 ? R.movimento : S * 0.03;
+    /* espessura da zona: um quarto da distância entre strikes (limitada pelo movimento esperado) */
+    var ks = (R.porStrike || []).map(function (e) { return e.k; }), difs = [];
+    for (var i = 1; i < ks.length; i++) { if (ks[i] > ks[i - 1]) { difs.push(ks[i] - ks[i - 1]); } }
+    difs.sort(function (a, b) { return a - b; });
+    var passo = difs.length ? difs[Math.floor(difs.length / 2)] : S * 0.01;
+    var h = Math.max(S * 0.0006, Math.min(passo * 0.25, mov * 0.05));
+    var pos = R.regime === 'positivo', rows = R.porStrike || [], z = [];
+    var dias = opc.dias == null ? null : opc.dias;
+    function forca(s) { return s >= 4 ? 'forte' : s >= 3 ? 'média' : 'fraca'; }
+    var sup = rows.filter(function (e) { return e.k <= S && e.gexP < 0; }).sort(function (a, b) { return a.gexP - b.gexP; }).slice(0, 2);
+    var res = rows.filter(function (e) { return e.k >= S && e.gexC > 0; }).sort(function (a, b) { return b.gexC - a.gexC; }).slice(0, 2);
+    var maxP = 0, maxC = 0;
+    sup.forEach(function (e) { maxP = Math.max(maxP, -e.gexP); });
+    res.forEach(function (e) { maxC = Math.max(maxC, e.gexC); });
+    sup.forEach(function (e, i) {
+      var s = 1, m = [];
+      if (i === 0) { s++; m.push('Maior concentração de gama de puts abaixo do preço'); } else { m.push('Segunda maior concentração de puts abaixo do preço'); }
+      if (pos) { s++; m.push('Gama positivo: os market makers tendem a comprar na queda'); } else { m.push('Gama negativo: se romper, a queda tende a acelerar'); }
+      if (Math.abs(e.k - (S - mov)) < mov * 0.5) { s++; m.push('Coincide com o limite de baixo do movimento esperado'); }
+      if (R.flip && e.k >= R.flip) { s++; m.push('Acima do gamma flip'); }
+      if (i === 1 && -e.gexP < maxP * 0.4) { s--; }
+      z.push({ tipo: 'compra', nivel: e.k, lo: e.k - h, hi: e.k + h, score: s, forca: forca(s), motivos: m });
+    });
+    res.forEach(function (e, i) {
+      var s = 1, m = [];
+      if (i === 0) { s++; m.push('Maior concentração de gama de calls acima do preço'); } else { m.push('Segunda maior concentração de calls acima do preço'); }
+      if (pos) { s++; m.push('Gama positivo: os market makers tendem a vender na alta'); } else { m.push('Gama negativo: se romper, a alta tende a acelerar'); }
+      if (Math.abs(e.k - (S + mov)) < mov * 0.5) { s++; m.push('Coincide com o limite de cima do movimento esperado'); }
+      if (R.flip && e.k <= R.flip) { s++; m.push('Abaixo do gamma flip'); }
+      if (i === 1 && e.gexC < maxC * 0.4) { s--; }
+      z.push({ tipo: 'venda', nivel: e.k, lo: e.k - h, hi: e.k + h, score: s, forca: forca(s), motivos: m });
+    });
+    var linhas = [];
+    if (R.flip) { linhas.push({ tipo: 'flip', nivel: R.flip, rot: 'Gamma flip' }); }
+    if (R.maxPain) { linhas.push({ tipo: 'ima', nivel: R.maxPain, rot: 'Max pain' + (dias != null && dias <= 5 ? ' · ímã do vencimento' : '') }); }
+    if (R.movimento > 0) {
+      linhas.push({ tipo: 'mov', nivel: S + R.movimento, rot: '+1σ' });
+      linhas.push({ tipo: 'mov', nivel: S - R.movimento, rot: '−1σ' });
+    }
+    /* o que o preço está fazendo agora */
+    var dentro = z.filter(function (q) { return S >= q.lo && S <= q.hi; }).sort(function (a, b) { return b.score - a.score; })[0];
+    var sinal;
+    if (dentro) {
+      sinal = { tipo: dentro.tipo, texto: (dentro.tipo === 'compra' ? 'Preço na zona de compra' : 'Preço na zona de venda') + ' (' + dentro.forca + ')' +
+        (pos ? '' : ' · gama negativo: espere confirmação, rompimento acelera'), curto: (dentro.tipo === 'compra' ? 'Na zona de compra' : 'Na zona de venda') + ' · ' + dentro.forca };
+    } else if (R.flip && Math.abs(S - R.flip) <= h) {
+      sinal = { tipo: 'flip', texto: 'Preço no gamma flip: região de virada do regime', curto: 'No gamma flip' };
+    } else if (!pos && R.flip && S < R.flip) {
+      sinal = { tipo: 'alerta', texto: 'Abaixo do flip com gama negativo: movimentos tendem a acelerar, opere a favor da tendência', curto: 'Abaixo do flip · tende a acelerar' };
+    } else {
+      var prox = z.slice().sort(function (a, b) { return Math.abs(a.nivel - S) - Math.abs(b.nivel - S); })[0];
+      sinal = { tipo: 'neutro', texto: prox ? 'Aguardando: próxima zona de ' + prox.tipo + ' em ' + num(prox.nivel) : 'Sem zonas próximas', curto: prox ? 'Próxima zona: ' + num(prox.nivel) : 'Sem zonas próximas' };
+    }
+    var leitura = pos
+      ? 'Gama positivo: o mercado tende a voltar das zonas. Compras nas zonas verdes, vendas nas vermelhas.'
+      : 'Gama negativo: o mercado tende a seguir o movimento. Rompimento de zona costuma acelerar; prefira operar a favor.';
+    return { zonas: z, linhas: linhas, sinal: sinal, leitura: leitura, regime: R.regime, h: h };
+  }
+
+  /* ---------- desenho no gráfico ---------- */
+  var COR = { compra: [19, 160, 111], venda: [226, 71, 75] };
+  function rgba(c, a) { return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; }
+  function Prim() {
+    var self = this;
+    this._req = null;
+    this._views = [{ zOrder: function () { return 'bottom'; }, renderer: function () { return { draw: function (t) { self._draw(t); } }; } }];
+  }
+  Prim.prototype.attached = function (p) { this._req = p.requestUpdate; };
+  Prim.prototype.detached = function () { this._req = null; };
+  Prim.prototype.paneViews = function () { return this._views; };
+  Prim.prototype.updateAllViews = function () {};
+  Prim.prototype.refresh = function () { if (this._req) { this._req(); } };
+  Prim.prototype._draw = function (target) {
+    var A = api(), Z = st.Z, R = st.R;
+    if (!A || !Z || !R || !st.on) { return; }
+    target.useMediaCoordinateSpace(function (s) {
+      var c = s.context, W = s.mediaSize.width, H = s.mediaSize.height;
+      function Y(p) { var y = A.yOfPrice(p); return y == null || !isFinite(y) ? null : y; }
+      c.save();
+      c.font = '700 10px Manrope, system-ui, sans-serif';
+      c.textBaseline = 'middle';
+      /* perfil de GEX por strike (lateral direita) */
+      var rows = R.porStrike, mx = 0, larg = Math.min(150, W * 0.2);
+      rows.forEach(function (e) { var y = Y(e.k); if (y != null && y > -20 && y < H + 20) { mx = Math.max(mx, Math.abs(e.gex)); } });
+      if (mx > 0) {
+        rows.forEach(function (e, i) {
+          var y = Y(e.k); if (y == null || y < -10 || y > H + 10 || !e.gex) { return; }
+          var viz = rows[i + 1] || rows[i - 1], yv = viz ? Y(viz.k) : null;
+          var alt = yv == null ? 4 : Math.max(2, Math.min(12, Math.abs(yv - y) * 0.7));
+          var w = Math.abs(e.gex) / mx * larg;
+          c.fillStyle = e.gex >= 0 ? 'rgba(19,160,111,.45)' : 'rgba(226,71,75,.45)';
+          c.fillRect(W - 4 - w, y - alt / 2, w, alt);
+        });
+      }
+      /* zonas de compra e venda */
+      Z.zonas.forEach(function (q) {
+        var ya = Y(q.hi), yb = Y(q.lo), yn = Y(q.nivel);
+        if (ya == null || yb == null || yn == null || yb < 0 || ya > H) { return; }
+        var a = q.forca === 'forte' ? 0.2 : q.forca === 'média' ? 0.14 : 0.08, cor = COR[q.tipo];
+        c.fillStyle = rgba(cor, a);
+        c.fillRect(0, ya, W, Math.max(2, yb - ya));
+        c.strokeStyle = rgba(cor, 0.85); c.lineWidth = 1; c.setLineDash([6, 4]);
+        c.beginPath(); c.moveTo(0, Math.round(yn) + 0.5); c.lineTo(W, Math.round(yn) + 0.5); c.stroke(); c.setLineDash([]);
+        var txt = (q.tipo === 'compra' ? 'COMPRA' : 'VENDA') + ' · ' + q.forca + ' · ' + num(q.nivel);
+        var tw = c.measureText(txt).width + 12, xd = W - larg - 12, xe = Math.max(4, xd - tw);
+        c.fillStyle = rgba(cor, 0.92);
+        c.beginPath();
+        if (c.roundRect) { c.roundRect(xe, yn - 9, tw, 18, 4); } else { c.rect(xe, yn - 9, tw, 18); }
+        c.fill();
+        c.fillStyle = '#fff'; c.textAlign = 'left'; c.fillText(txt, xe + 6, yn + 0.5);
+      });
+      /* linhas: flip, max pain, movimento esperado */
+      Z.linhas.forEach(function (l) {
+        var y = Y(l.nivel); if (y == null || y < 0 || y > H) { return; }
+        var cor = l.tipo === 'flip' ? '#7c5cff' : l.tipo === 'ima' ? '#8a8f98' : '#c9973f';
+        c.strokeStyle = cor; c.lineWidth = l.tipo === 'flip' ? 1.5 : 1; c.setLineDash(l.tipo === 'flip' ? [8, 4] : [2, 4]);
+        c.beginPath(); c.moveTo(0, Math.round(y) + 0.5); c.lineTo(W, Math.round(y) + 0.5); c.stroke(); c.setLineDash([]);
+        var txt = l.rot + ' ' + num(l.nivel);
+        c.fillStyle = cor; c.textAlign = 'right';
+        c.fillText(txt, W - larg - 12, y - 8);
+      });
+      c.restore();
+    });
+  };
+  var prim = null;
+  function poePrim() {
+    var A = api(); if (!A || !A.attach) { return; }
+    if (!prim) { prim = new Prim(); try { A.attach(prim); } catch (e) { prim = null; return; } }
+    prim.refresh();
+  }
+  function tiraPrim() { var A = api(); if (prim && A) { A.detach(prim); } prim = null; }
+
+  /* ---------- selo no canto do gráfico ---------- */
+  var selo = null;
+  function pintaSelo() {
+    var cont = doc.getElementById('chart');
+    if (!cont) { return; }
+    if (!selo) {
+      selo = doc.createElement('button');
+      selo.type = 'button'; selo.className = 'oi-selo';
+      selo.addEventListener('click', function () { if (global.MXMapaOpcoes) { global.MXMapaOpcoes.abre(st.ativo || undefined); } });
+      if (getComputedStyle(cont).position === 'static') { cont.style.position = 'relative'; }
+      cont.appendChild(selo);
+    }
+    if (!st.on || !st.ativo) { selo.hidden = true; return; }
+    selo.hidden = false;
+    if (st.carregando && !st.Z) { selo.setAttribute('data-k', 'c'); selo.innerHTML = '<b>MX Opções</b><span>lendo as opções de ' + st.ativo + '…</span>'; return; }
+    if (st.erro || !st.Z) { selo.setAttribute('data-k', 'e'); selo.innerHTML = '<b>MX Opções</b><span>' + (st.erro || 'sem dados') + '</span>'; return; }
+    var Z = st.Z;
+    selo.setAttribute('data-k', Z.sinal.tipo);
+    selo.innerHTML = '<b>MX Opções · ' + st.ativo + '</b><span class="oi-reg" data-r="' + Z.regime + '">Gama ' + Z.regime + '</span>' +
+      '<span class="oi-sin">' + Z.sinal.texto + '</span><span class="oi-cur">' + Z.sinal.curto + '</span>';
+    selo.title = Z.leitura + ' Toque para abrir o Mapa de Opções.';
+  }
+
+  /* ---------- dados ---------- */
+  function pede(corpo) {
+    var M = global.MXMapaOpcoes;
+    if (M && M.pede) { return M.pede(corpo); }
+    return Promise.reject({ erro: 'indisponível' });
+  }
+  function carrega(ativo, forca) {
+    var c = st.cache[ativo];
+    if (!forca && c && Date.now() - c.at < 30 * 60000) { st.dados = c.dados; recalcula(); return; }
+    st.carregando = true; st.erro = ''; pintaSelo();
+    pede({ acao: 'vencimentos', ativo: ativo }).then(function (r) {
+      var v = (r.vencimentos || []).slice(0, 1);
+      if (!v.length) { throw { erro: 'sem opções listadas' }; }
+      return pede({ acao: 'mapa', ativo: ativo, vencs: v });
+    }).then(function (d) {
+      if (st.ativo !== ativo) { return; }
+      st.cache[ativo] = { at: Date.now(), dados: d };
+      st.dados = d; st.carregando = false;
+      recalcula();
+    }).catch(function (j) {
+      if (st.ativo !== ativo) { return; }
+      st.carregando = false; st.dados = null; st.R = null; st.Z = null;
+      var m = (j && j.erro) || 'sem dados de opções';
+      st.erro = /token/i.test(m) ? 'precisa do token Pro da brapi' : /servidor|conta/i.test(m) ? 'entre com a sua conta' : m;
+      pintaSelo(); if (prim) { prim.refresh(); }
+    });
+  }
+  function spotGrafico() {
+    var A = api(), u = A && A.ultimaVela ? A.ultimaVela() : null;
+    return u && u.close > 0 ? u.close : null;
+  }
+  function recalcula() {
+    var M = global.MXOpcoesMotor, d = st.dados;
+    if (!M || !d) { return; }
+    var S = spotGrafico() || d.spot;
+    if (!(S > 0)) { return; }
+    /* o gráfico pode estar numa escala diferente (ex.: IBOV em pontos): usa o do servidor se destoar muito */
+    if (d.spot > 0 && Math.abs(S / d.spot - 1) > 0.25) { S = d.spot; }
+    st.R = M.calcula({ spot: S, series: d.series }, { passos: 60 });
+    var dias = d.vencs && d.vencs[0] ? Math.max(0, (Date.parse(d.vencs[0] + 'T20:00:00Z') - Date.now()) / 864e5) : null;
+    st.Z = zonas(st.R, { dias: dias });
+    pintaSelo();
+    poePrim();
+  }
+
+  /* acompanha o ativo do gráfico */
+  function confere() {
+    var sym = simbolo(), at = st.on ? ativoDe(sym) : '';
+    if (at !== st.ativo) {
+      st.ativo = at; st.dados = null; st.R = null; st.Z = null; st.erro = '';
+      if (prim) { prim.refresh(); }
+      if (at) { carrega(at); }
+    }
+    pintaSelo();
+  }
+  function liga(on) {
+    st.on = !!on;
+    try { localStorage.setItem(LS, JSON.stringify({ on: st.on })); } catch (e) {}
+    if (!st.on) { st.ativo = ''; tiraPrim(); }
+    confere();
+    return st.on;
+  }
+
+  var fioIni = setInterval(function () {
+    if (!api() || !global.MXOpcoesMotor) { return; }
+    clearInterval(fioIni);
+    var sel = doc.getElementById('symbol');
+    if (sel) { sel.addEventListener('change', function () { setTimeout(confere, 300); }); }
+    setInterval(confere, 3000);
+    setInterval(function () { if (st.on && st.dados && !doc.hidden) { recalcula(); } }, 20000);
+    confere();
+  }, 700);
+
+  global.MXOpcoesIndicador = {
+    zonas: zonas, liga: liga, ligado: function () { return st.on; }, estado: function () { return st; },
+    recalcula: recalcula, recarrega: function () { if (st.ativo) { carrega(st.ativo, true); } },
+    usa: function (ativo, dados) { st.ativo = ativo; st.cache[ativo] = { at: Date.now(), dados: dados }; st.dados = dados; recalcula(); }
+  };
 })(window);
 </script>
 </body>
