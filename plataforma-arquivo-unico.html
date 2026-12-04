@@ -3934,6 +3934,58 @@ html.mo-aberto{overflow:hidden}
   .oi-selo .oi-sin{display:none}
   .oi-selo .oi-cur{display:inline}
 }
+
+/* análise APD */
+.mo-apd{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(180deg,#1b2a52,#13203f);border-color:#3d5aa0;color:#cfe0ff}
+.mo-apd svg{width:14px;height:14px;color:var(--gold)}
+.mo-apd[aria-pressed="true"]{background:linear-gradient(180deg,#ffc659,#e0a02c);border-color:#e0a02c;color:#1a1204}
+.mo-apd[aria-pressed="true"] svg{color:#1a1204}
+.ap{display:flex;flex-direction:column;gap:10px;--cor:var(--gold)}
+.ap[data-c="cf"],.ap[data-c="cc"]{--cor:#22c55e}.ap[data-c="vf"],.ap[data-c="vc"]{--cor:#ef4444}.ap[data-c="cp"]{--cor:#f2b33d}.ap[data-c="ex"]{--cor:#fb923c}
+.ap-top{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;border:1px solid color-mix(in srgb,var(--cor) 45%,transparent);background:linear-gradient(120deg,color-mix(in srgb,var(--cor) 14%,#0d1424),#0c1424 60%)}
+.ap-cen{display:flex;flex-direction:column;min-width:200px}
+.ap-cen small{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+.ap-cen b{font-size:24px;line-height:1.1;color:var(--cor);text-transform:uppercase;letter-spacing:.02em}
+.ap-cen span{font-size:12.5px;color:#c9d5ec;font-weight:700}
+.ap-vies{flex:1;min-width:180px;display:flex;flex-direction:column;gap:3px}
+.ap-vies b{font-size:16px;color:#fff}
+.ap-vies span{font-size:11.5px;color:var(--muted)}
+.ap-vies i{display:block;height:6px;border-radius:4px;background:#1a2540;position:relative;overflow:hidden;max-width:260px}
+.ap-vies i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--p);background:var(--cor);border-radius:4px}
+.ap-setas{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.ap-setas span{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px;background:var(--surface);border:1px solid var(--line)}
+.ap-setas em{font-style:normal;font-size:11px;color:var(--muted);font-weight:700}
+.ap-setas b{font-size:17px}
+.ap-setas [data-d="p"] b{color:var(--pos)}.ap-setas [data-d="m"] b{color:var(--neg)}.ap-setas [data-d="n"] b{color:var(--muted)}
+.ap-grid{display:grid;grid-template-columns:1.15fr 1fr .7fr;gap:10px}
+.ap-grid section,.ap-outros{padding:12px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.ap h4{margin:0 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--gold)}
+.ap-chk ul,.ap-esc ul{list-style:none;margin:0;padding:0}
+.ap-chk li{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid rgba(34,52,90,.5);font-size:12.5px}
+.ap-chk li:last-child{border:0}
+.ap-chk li b{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:11px}
+.ap-s{background:rgba(34,197,94,.18);color:var(--pos)}.ap-x{background:rgba(239,68,68,.16);color:#ff8a8a}.ap-n{background:#17233d;color:var(--muted)}
+.ap-chk li em{font-style:normal;font-size:11px;color:var(--muted);white-space:nowrap}
+.ap-plano p{margin:0 0 8px;font-size:12.5px;line-height:1.5;color:#c9d5ec}
+.ap-plano dl{margin:0}
+.ap-plano dt{margin-top:8px;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.ap-plano dd{margin:3px 0 0;padding-left:12px;position:relative;font-size:12.5px;font-weight:600}
+.ap-plano dd::before{content:"›";position:absolute;left:0;color:var(--cor)}
+.ap-esc li{display:grid;grid-template-columns:44px 1fr auto;gap:6px;padding:5px 6px;border-radius:7px;font-size:12.5px;align-items:center}
+.ap-esc li span{font-weight:800}
+.ap-esc li em{font-style:normal;font-size:11px;color:var(--muted)}
+.ap-esc [data-t="c"] span{color:var(--pos)}.ap-esc [data-t="p"] span{color:var(--neg)}.ap-esc [data-t="h"] span{color:var(--gold)}
+.ap-esc [data-t="px"]{background:rgba(255,255,255,.06)}
+.ap-outros div{display:grid;grid-template-columns:140px 1fr 40px;gap:8px;align-items:center;padding:3px 0;font-size:12px}
+.ap-outros i{height:8px;border-radius:5px;background:#1a2540;overflow:hidden;display:block}
+.ap-outros s{display:block;height:100%;background:var(--muted);border-radius:5px}
+.ap-outros [data-c="cf"] s,.ap-outros [data-c="cc"] s{background:#22c55e}.ap-outros [data-c="vf"] s,.ap-outros [data-c="vc"] s{background:#ef4444}
+.ap-outros [data-c="cp"] s{background:#f2b33d}.ap-outros [data-c="ex"] s{background:#fb923c}
+.ap-outros b{text-align:right;color:var(--muted)}
+.mo[data-vista="apd"] .mo-niveis,.mo[data-vista="apd"] .mo-leitura{display:none}
+.ap-chk li small{font-size:9px;font-weight:800;color:var(--gold);text-transform:uppercase;letter-spacing:.05em;margin-left:4px}
+@media (max-width:900px){.ap-grid{grid-template-columns:1fr}.ap-setas{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:640px){.ap-cen b{font-size:20px}.ap-outros div{grid-template-columns:110px 1fr 36px}.mo-dir .mo-apd{display:none}}
 </style>
 </head>
 <body>
@@ -23982,6 +24034,7 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
     tabela: '<path d="M3 5h18v14H3zM3 10h18M3 15h18M9 5v14"/>',
     guia: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5"/>',
     alvo: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
+    apd: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
     grafico: '<path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5"/>',
     atual: '<path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/>',
     sair: '<path d="M12 3v8M6.3 7.3a8 8 0 1 0 11.4 0"/>',
@@ -23990,7 +24043,7 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
     banco: '<path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>'
   };
   function ico(n) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICO[n] + '</svg>'; }
-  var VISTAS = [['matriz', 'Matriz GEX'], ['strike', 'GEX por strike'], ['perfil', 'Perfil do gama'], ['zonas', 'Leitura automática'], ['intraday', 'Intraday e dias'], ['tabela', 'Tabela de gregas'], ['guia', 'Como ler']];
+  var VISTAS = [['matriz', 'Matriz GEX'], ['apd', 'Análise APD'], ['strike', 'GEX por strike'], ['perfil', 'Perfil do gama'], ['zonas', 'Leitura automática'], ['intraday', 'Intraday e dias'], ['tabela', 'Tabela de gregas'], ['guia', 'Como ler']];
   function nomeVista(a) { var v = VISTAS.filter(function (x) { return x[0] === a; })[0]; return v ? v[1] : ''; }
   function monta() {
     root = doc.createElement('div');
@@ -24018,6 +24071,7 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
       '<div class="mo-tick"><i class="mo-tk-logo"></i><div class="mo-tk-mid"><label class="mo-sel mo-sel-at"><span>Ativo</span><select data-k="ativo">' + ATIVOS.map(function (a) { return '<option>' + a + '</option>'; }).join('') + '<option value="*">Outro…</option></select></label><div class="mo-tk-v"></div></div><div class="mo-tk-iv"></div></div>' +
       '<nav class="mo-tool">' + [['tabela'], ['strike'], ['matriz'], ['zonas'], ['intraday']].map(function (v) { return '<button type="button" data-aba="' + v[0] + '" title="' + nomeVista(v[0]) + '">' + ico(v[0]) + '</button>'; }).join('') + '</nav>' +
       '<div class="mo-dir">' +
+      '<button type="button" class="mo-bt mo-apd" data-aba="apd" title="Classifica o momento pela metodologia Delta Hedge e traz o viés e o plano">' + ico('apd') + 'Analisar (APD)</button>' +
       '<button type="button" class="mo-bt mo-ind" data-a="indicador" title="Zonas de compra e venda, flip, max pain e perfil de GEX desenhados no gráfico">Indicador no gráfico</button>' +
       '<button type="button" class="mo-bt mo-ver" data-a="ver" title="Abre o gráfico do ativo no terminal com o indicador ligado"><span class="mo-lg">Ver no </span>Gráfico ↗</button>' +
       '<button type="button" class="mo-bt mo-ic" data-a="fecha" aria-label="Fechar">✕</button>' +
@@ -24076,6 +24130,11 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
       if (a === 'card-ver') { verNoGrafico(); } else { st.aba = 'strike'; salva(); desenhaPainel(); }
     }
     if (a === 'card-x') { escondeCard(); }
+    if (a === 'apd-plota' && st.apd) {
+      var I = global.MXOpcoesIndicador;
+      if (I && I.apd) { I.apd(st.apd, st.escolha === 'todos' ? 'todos' : 'prox'); }
+      verNoGrafico();
+    }
   }
   function muda(e) {
     var k = e.target.getAttribute('data-k');
@@ -24087,7 +24146,7 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
         if (ATIVOS.indexOf(v) < 0) { var op = doc.createElement('option'); op.textContent = v; e.target.insertBefore(op, e.target.lastChild); }
         e.target.value = v;
       }
-      st.ativo = v; st.escolha = 'prox'; st.vencs = []; st.fotos = null; st.ivr = null; salva();
+      st.ativo = v; st.escolha = 'prox'; st.vencs = []; st.fotos = null; st.ivr = null; st.hist = null; salva();
       carregaVencs();
     }
     if (k === 'venc') { escolheVenc(e.target.value); }
@@ -24150,6 +24209,18 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
       st.ivr = hi > lo ? (cur - lo) / (hi - lo) * 100 : 50;
       pintaTudo();
     }).catch(function () {});
+  }
+  /* histórico de fotos (ontem × hoje) para ΔDelta, ΔGamma e IVX da análise APD */
+  function carregaHist(grupo) {
+    var ativo = st.ativo, chave = grupo + ':' + ativo;
+    if (st.histPedido === chave) { return; }
+    st.histPedido = chave;
+    pede({ acao: 'fotos', ativo: ativo, grupo: grupo, dias: 5 }).then(function (r) {
+      st.histPedido = null;
+      if (ativo !== st.ativo) { return; }
+      st.hist = { g: chave, f: r.fotos || [] };
+      if (st.aba === 'apd') { desenhaPainel(); }
+    }).catch(function () { st.histPedido = null; st.hist = { g: chave, f: [] }; });
   }
   function aplicaEscolha() {
     var T = st.todas; if (!T) { return; }
@@ -24284,6 +24355,14 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
     if (st.aba === 'guia') { p.innerHTML = guia(); return; }
     if (st.aba === 'matriz' && st.MX) { p.innerHTML = matrizHtml(); return; }
     if (st.aba === 'zonas' && R) { p.innerHTML = automatica(R); return; }
+    if (st.aba === 'apd' && R) {
+      var grupo = st.escolha === 'todos' ? 'todos' : st.escolha === 'prox' ? 'prox' : null;
+      if (grupo && (!st.hist || st.hist.g !== grupo + ':' + st.ativo)) { carregaHist(grupo); }
+      st.apd = global.MXAPD ? global.MXAPD.analisa({ R: R, fotos: grupo && st.hist && st.hist.g === grupo + ':' + st.ativo ? st.hist.f : null, ativo: st.ativo,
+        venc: st.dados.vencs.length > 1 ? 'próximos ' + st.dados.vencs.length : dataBR(st.dados.vencs[0]) }) : null;
+      p.innerHTML = global.MXAPD ? global.MXAPD.html(st.apd) : '';
+      return;
+    }
     if (!R) { p.innerHTML = st.carregando ? '<p class="mo-vazio">Carregando…</p>' : '<p class="mo-vazio">' + esc(st.erro || 'Escolha um ativo.') + '</p>'; return; }
     var faixas = chips([[0.06, '±6%'], [0.12, '±12%'], [0.25, '±25%'], [0, 'Todos']], 'faixa', st.faixa);
     if (st.aba === 'strike') {
@@ -24314,12 +24393,8 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
 
   /* ---------- matriz de vencimentos (acumulado × isolado) ---------- */
   function niveisDe(R) {
-    var S = R.spot, rows = R.porStrike || [], pi = null, c1 = null;
-    rows.forEach(function (e) {
-      if (e.k <= S && e.gexP < 0 && (!pi || e.gexP < pi.gexP)) { pi = e; }
-      if (e.k >= S && e.gexC > 0 && (!c1 || e.gexC > c1.gexC)) { c1 = e; }
-    });
-    return { pi: pi ? pi.k : null, hvl: R.flip, c1: c1 ? c1.k : null };
+    /* metodologia APD: C1 = maior gama de calls e P1 = maior gama de puts, onde estiverem */
+    return { pi: R.putWall, hvl: R.flip, c1: R.callWall };
   }
   function skewDe(R) {
     var S = R.spot, cp = null, pp = null;
@@ -24705,9 +24780,10 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
   }
 
   /* ---------- abrir / fechar ---------- */
-  function abre(ativo) {
+  function abre(ativo, aba) {
     if (!global.MXOpcoesMotor) { return; }
     if (!root) { monta(); }
+    if (aba) { st.aba = aba; }
     if (ativo) { st.ativo = String(ativo).toUpperCase(); }
     var s = q('select[data-k="ativo"]');
     if (ATIVOS.indexOf(st.ativo) < 0) { var op = doc.createElement('option'); op.textContent = st.ativo; s.insertBefore(op, s.lastChild); }
@@ -24766,7 +24842,7 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
 (function (global) {
   'use strict';
   var doc = global.document, LS = 'mx360.opcoes.ind.v1';
-  var st = { on: true, sym: '', ativo: '', dados: null, R: null, Z: null, erro: '', carregando: false, cache: {} };
+  var st = { on: true, sym: '', ativo: '', dados: null, R: null, Z: null, erro: '', carregando: false, cache: {}, apd: null, apdAtivo: '', apdFotos: null };
   try { var sv = JSON.parse(localStorage.getItem(LS) || '{}'); if (sv.on === false) { st.on = false; } } catch (e) {}
 
   function num(v, c) { return v == null || !isFinite(v) ? '—' : (+v).toLocaleString('pt-BR', { minimumFractionDigits: c == null ? 2 : c, maximumFractionDigits: c == null ? 2 : c }); }
@@ -24877,6 +24953,7 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
           c.fillRect(W - 4 - w, y - alt / 2, w, alt);
         });
       }
+      if (st.apd && st.apdAtivo === st.ativo) { desenhaApd(c, W, H, Y, larg); c.restore(); return; }
       /* zonas de compra e venda */
       Z.zonas.forEach(function (q) {
         var ya = Y(q.hi), yb = Y(q.lo), yn = Y(q.nivel);
@@ -24907,6 +24984,50 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
       c.restore();
     });
   };
+  /* camada da análise APD: escada C1..C3 / P1..P3 / HVL e marcas de entrada, alvo e invalidação */
+  function desenhaApd(c, W, H, Y, larg) {
+    var r = st.apd, L = r.x.L, pl = r.plano.marcas || {}, cima = [], baixo = [];
+    function fora(k, rot) { var y = Y(k); if (y == null) { return true; } if (y < -2) { cima.push([k, rot]); return true; } if (y > H + 2) { baixo.push([k, rot]); return true; } return false; }
+    function linha(k, cor, rot, traco, grossa) {
+      var y = Y(k); if (fora(k, rot.split(' ')[0])) { return; }
+      c.strokeStyle = cor; c.lineWidth = grossa ? 1.6 : 1; c.setLineDash(traco);
+      c.beginPath(); c.moveTo(0, Math.round(y) + 0.5); c.lineTo(W, Math.round(y) + 0.5); c.stroke(); c.setLineDash([]);
+      var tw = c.measureText(rot).width + 10;
+      c.fillStyle = cor; c.beginPath();
+      if (c.roundRect) { c.roundRect(6, y - 8, tw, 16, 3); } else { c.rect(6, y - 8, tw, 16); }
+      c.fill(); c.fillStyle = '#fff'; c.textAlign = 'left'; c.fillText(rot, 11, y + 0.5);
+    }
+    L.c.forEach(function (k, i) { linha(k, i ? 'rgba(19,160,111,.75)' : '#13a06f', 'C' + (i + 1) + ' ' + num(k), i ? [4, 4] : [], !i); });
+    L.p.forEach(function (k, i) { linha(k, i ? 'rgba(226,71,75,.75)' : '#e2474b', 'P' + (i + 1) + ' ' + num(k), i ? [4, 4] : [], !i); });
+    if (L.hvl) { linha(L.hvl, '#c9973f', 'HVL ' + num(L.hvl), [8, 4], true); }
+    function marca(k, tipo) {
+      var y = Y(k); if (y == null || y < 0 || y > H) { return; }
+      var x0 = W - larg - 14, cor = tipo === 'compra' ? '#13a06f' : tipo === 'venda' ? '#e2474b' : tipo === 'alvo' ? '#c9973f' : '#8a8f98';
+      var txt = tipo === 'compra' ? '▲ COMPRA' : tipo === 'venda' ? '▼ VENDA' : tipo === 'alvo' ? '◎ ALVO' : '✕ INVALIDAÇÃO';
+      var tw = c.measureText(txt).width + 12;
+      c.fillStyle = cor; c.beginPath();
+      if (c.roundRect) { c.roundRect(x0 - tw, y - 9, tw, 18, 4); } else { c.rect(x0 - tw, y - 9, tw, 18); }
+      c.fill(); c.fillStyle = '#fff'; c.textAlign = 'left'; c.fillText(txt, x0 - tw + 6, y + 0.5);
+    }
+    ['stop', 'alvo', 'venda', 'compra'].forEach(function (t) { (pl[t] || []).forEach(function (k) { marca(k, t); }); });
+    /* níveis fora da tela: avisos nas bordas de cima e de baixo */
+    (pl.alvo || []).forEach(function (k) { fora(k, 'Alvo'); });
+    function aviso(lista, y, seta) {
+      if (!lista.length) { return; }
+      var vistos = {}, partes = [];
+      lista.sort(function (a, b) { return seta === '↑' ? a[0] - b[0] : b[0] - a[0]; }).forEach(function (n) {
+        var ch = num(n[0]); if (vistos[ch]) { vistos[ch].push(n[1]); return; } vistos[ch] = [n[1]]; partes.push(ch);
+      });
+      var txt = seta + ' ' + partes.map(function (ch) { return vistos[ch].join('/') + ' ' + ch; }).join('  ·  ');
+      var tw = c.measureText(txt).width + 14;
+      var x0 = Math.max(8, W - larg - 16 - tw);
+      c.fillStyle = 'rgba(15,22,38,.9)'; c.beginPath();
+      if (c.roundRect) { c.roundRect(x0, y, tw, 20, 10); } else { c.rect(x0, y, tw, 20); }
+      c.fill(); c.fillStyle = '#f2b33d'; c.textAlign = 'left'; c.fillText(txt, x0 + 7, y + 10.5);
+    }
+    aviso(cima, 8, '↑');
+    aviso(baixo, H - 28, '↓');
+  }
   var prim = null;
   function poePrim() {
     var A = api(); if (!A || !A.attach) { return; }
@@ -24923,7 +25044,7 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
     if (!selo) {
       selo = doc.createElement('button');
       selo.type = 'button'; selo.className = 'oi-selo';
-      selo.addEventListener('click', function () { if (global.MXMapaOpcoes) { global.MXMapaOpcoes.abre(st.ativo || undefined); } });
+      selo.addEventListener('click', function () { if (global.MXMapaOpcoes) { global.MXMapaOpcoes.abre(st.ativo || undefined, 'apd'); } });
       if (getComputedStyle(cont).position === 'static') { cont.style.position = 'relative'; }
       cont.appendChild(selo);
     }
@@ -24932,6 +25053,14 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
     if (st.carregando && !st.Z) { selo.setAttribute('data-k', 'c'); selo.innerHTML = '<b>MX Opções</b><span>lendo as opções de ' + st.ativo + '…</span>'; return; }
     if (st.erro || !st.Z) { selo.setAttribute('data-k', 'e'); selo.innerHTML = '<b>MX Opções</b><span>' + (st.erro || 'sem dados') + '</span>'; return; }
     var Z = st.Z;
+    if (st.apd && st.apdAtivo === st.ativo) {
+      var a = st.apd, lado = a.top.lado === 'alta' ? 'compra' : a.top.lado === 'baixa' ? 'venda' : 'neutro';
+      selo.setAttribute('data-k', lado);
+      selo.innerHTML = '<b>MX Opções · APD · ' + st.ativo + '</b><span class="oi-reg" data-r="' + Z.regime + '">' + a.top.nome + ' · ' + a.forca + '</span>' +
+        '<span class="oi-sin">' + a.vies + ' (' + a.top.sub.toLowerCase() + '): ' + (a.plano.entradas[0] || '') + '</span><span class="oi-cur">' + a.vies + ' · ' + a.top.acertos + '/' + a.top.validos + '</span>';
+      selo.title = a.plano.resumo + ' Toque para abrir a análise completa.';
+      return;
+    }
     selo.setAttribute('data-k', Z.sinal.tipo);
     selo.innerHTML = '<b>MX Opções · ' + st.ativo + '</b><span class="oi-reg" data-r="' + Z.regime + '">Gama ' + Z.regime + '</span>' +
       '<span class="oi-sin">' + Z.sinal.texto + '</span><span class="oi-cur">' + Z.sinal.curto + '</span>';
@@ -24979,6 +25108,9 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
     st.R = M.calcula({ spot: S, series: d.series, ref: M.refFech(d) }, { passos: 60 });
     var dias = d.vencs && d.vencs[0] ? Math.max(0, (Date.parse(d.vencs[0] + 'T20:00:00Z') - Date.now()) / 864e5) : null;
     st.Z = zonas(st.R, { dias: dias });
+    if (st.apd && st.apdAtivo === st.ativo && global.MXAPD) {
+      st.apd = global.MXAPD.analisa({ R: st.R, fotos: st.apdFotos, ativo: st.ativo, venc: st.apd.venc });
+    }
     pintaSelo();
     poePrim();
   }
@@ -25014,8 +25146,274 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
   global.MXOpcoesIndicador = {
     zonas: zonas, liga: liga, ligado: function () { return st.on; }, estado: function () { return st; },
     recalcula: recalcula, recarrega: function () { if (st.ativo) { carrega(st.ativo, true); } },
-    usa: function (ativo, dados) { st.ativo = ativo; st.cache[ativo] = { at: Date.now(), dados: dados }; st.dados = dados; recalcula(); }
+    usa: function (ativo, dados) { st.ativo = ativo; st.cache[ativo] = { at: Date.now(), dados: dados }; st.dados = dados; recalcula(); },
+    apd: function (res, grupo) {
+      if (!res) { st.apd = null; st.apdAtivo = ''; pintaSelo(); if (prim) { prim.refresh(); } return; }
+      st.apd = res; st.apdAtivo = res.ativo; st.apdFotos = null;
+      pede({ acao: 'fotos', ativo: res.ativo, grupo: grupo || 'prox', dias: 5 }).then(function (r) { st.apdFotos = r.fotos || []; recalcula(); }).catch(function () {});
+      pintaSelo(); if (prim) { prim.refresh(); }
+    },
+    apdAtual: function () { return st.apd; }
   };
+})(window);
+</script>
+<script>/* n35 — Análise APD (metodologia Delta Hedge da equipe MX360°).
+   Lê o mercado de opções do ativo e classifica o momento em um dos 6 cenários da Imersão APD,
+   com o checklist "o que procurar" de cada um, o viés, a força e o plano de execução por regime:
+   - gama positivo (controlado): operar a reversão nas paredes (vender rejeição em C2/C1, comprar em P2/P1);
+   - gama negativo (acelerado): operar a favor (pullbacks em C2/C3 ou P2/P3, rompimentos, alvo além de C1/P1).
+   Entradas: R (MXOpcoesMotor.calcula), skew C/P, histórico de fotos (ontem × hoje) quando houver.
+   Uso: MXAPD.analisa({ R, skew, fotos, ativo, venc }) → resultado; MXAPD.html(resultado) → painel. */
+(function (global) {
+  'use strict';
+
+  function num(v, c) { return v == null || !isFinite(v) ? '—' : (+v).toLocaleString('pt-BR', { minimumFractionDigits: c == null ? 2 : c, maximumFractionDigits: c == null ? 2 : c }); }
+  function cpt(v) {
+    if (v == null || !isFinite(v)) { return '—'; }
+    var a = Math.abs(v), s = v < 0 ? '-' : '+';
+    if (a >= 1e9) { return s + num(a / 1e9, 2) + 'B'; }
+    if (a >= 1e6) { return s + num(a / 1e6, 1) + 'M'; }
+    if (a >= 1e3) { return s + num(a / 1e3, 1) + 'K'; }
+    return s + num(a, 0);
+  }
+  function pct(v, c) { return v == null || !isFinite(v) ? '—' : (v >= 0 ? '+' : '') + num(v * 100, c == null ? 1 : c) + '%'; }
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  /* ---------- níveis: C1..C3 (calls) e P1..P3 (puts) pelo gama, HVL = gamma flip ---------- */
+  function niveis(R) {
+    var rows = R.porStrike || [];
+    var cs = rows.filter(function (e) { return e.gexC > 0; }).sort(function (a, b) { return b.gexC - a.gexC; }).slice(0, 3);
+    var ps = rows.filter(function (e) { return e.gexP < 0; }).sort(function (a, b) { return a.gexP - b.gexP; }).slice(0, 3);
+    return {
+      c: cs.map(function (e) { return e.k; }), p: ps.map(function (e) { return e.k; }), hvl: R.flip,
+      gc: cs.map(function (e) { return e.gexC; }), gp: ps.map(function (e) { return e.gexP; })
+    };
+  }
+
+  /* ---------- variação ontem × hoje pelas fotos do servidor ---------- */
+  function diaAnterior(fotos) {
+    if (!fotos || fotos.length < 2) { return null; }
+    var ult = fotos[fotos.length - 1], dia = String(ult.ts).slice(0, 10), ant = null;
+    for (var i = fotos.length - 1; i >= 0; i--) { if (String(fotos[i].ts).slice(0, 10) < dia) { ant = fotos[i]; break; } }
+    return ant ? { hoje: ult, ontem: ant } : null;
+  }
+
+  /* ---------- leitura dos indicadores (cada um responde uma pergunta) ---------- */
+  function leitura(ctx) {
+    var R = ctx.R, S = R.spot, t = R.totais, L = niveis(R);
+    var mov = R.movimento > 0 ? R.movimento : S * 0.03;
+    var perto = Math.max(S * 0.006, mov * 0.3), longe = Math.max(S * 0.02, mov * 0.6);
+    var dexAbs = 0, gexAbs = 0, oiTot = 0, oiPerto = 0, oiCacima = 0, oiPabaixo = 0;
+    (R.linhas || []).forEach(function (l) { dexAbs += Math.abs(l.dex); gexAbs += Math.abs(l.gex); });
+    (R.porStrike || []).forEach(function (e) {
+      oiTot += e.oiC + e.oiP;
+      if (Math.abs(e.k - S) <= Math.max(S * 0.03, mov * 0.8)) { oiPerto += e.oiC + e.oiP; }
+      if (e.k > S) { oiCacima += e.oiC; }
+      if (e.k < S) { oiPabaixo += e.oiP; }
+    });
+    var dRel = dexAbs ? t.dex / dexAbs : 0, gRel = gexAbs ? t.gex / gexAbs : 0;
+    /* Δ ontem × hoje: fotos do servidor quando houver; senão, pelos contratos que entraram/saíram no último pregão */
+    var hist = diaAnterior(ctx.fotos), dDex, dGex, fonteD;
+    if (hist && hist.hoje.dex != null && hist.ontem.dex != null) { dDex = hist.hoje.dex - hist.ontem.dex; dGex = hist.hoje.gex - hist.ontem.gex; fonteD = 'ontem × hoje (fotos do servidor)'; }
+    else { dDex = t.dDex; dGex = t.dGex; fonteD = 'contratos que entraram/saíram no último pregão'; }
+    var ivx = hist && hist.hoje.iv_atm > 0 && hist.ontem.iv_atm > 0 ? hist.hoje.iv_atm / hist.ontem.iv_atm - 1 : null;
+    var sk = ctx.skew;
+    return {
+      S: S, mov: mov, perto: perto, longe: longe, L: L,
+      delta: t.dex, dRel: dRel, dDelta: dDex, gama: t.gex, gRel: gRel, dGama: dGex, fonteD: fonteD,
+      skew: sk, ivx: ivx, ivAtm: R.ivAtm,
+      oiCacima: oiCacima, oiPabaixo: oiPabaixo, oiPertoPct: oiTot ? oiPerto / oiTot : 0,
+      hvl: L.hvl, c1: L.c[0], p1: L.p[0]
+    };
+  }
+
+  /* ---------- os 6 cenários da metodologia ---------- */
+  function cenarios(x) {
+    var S = x.S, c1 = x.c1, p1 = x.p1, hvl = x.hvl;
+    var skPos = x.skew == null ? null : x.skew >= 0.03, skNeg = x.skew == null ? null : x.skew <= -0.03;
+    var skNeutro = x.skew == null ? null : Math.abs(x.skew) < 0.05;
+    var ivSobe = x.ivx == null ? null : x.ivx > 0.01, ivEstCai = x.ivx == null ? null : x.ivx <= 0.01;
+    var ivSobeForte = x.ivx == null ? null : x.ivx > 0.04, ivCai = x.ivx == null ? null : x.ivx < -0.005;
+    var callsAcima = x.oiCacima > x.oiPabaixo * 1.15, putsAbaixo = x.oiPabaixo > x.oiCacima * 1.15;
+    var dPos = x.delta > 0, dNeg = x.delta < 0, ddPos = x.dDelta > 0, ddNeg = x.dDelta < 0;
+    var gPos = x.gama > 0, gNeg = x.gama < 0, dgPos = x.dGama > 0, dgNeg = x.dGama < 0;
+    var dirSobe = dPos;
+    function it(txt, ok, valor, peso) { return { t: txt, ok: ok, v: valor, p: peso || 1 }; }
+    var vD = cpt(x.delta), vDD = cpt(x.dDelta), vG = cpt(x.gama), vDG = cpt(x.dGama);
+    var vSk = x.skew == null ? 'sem dado' : pct(x.skew, 0), vIv = x.ivx == null ? 'sem histórico (forma em 2 pregões)' : pct(x.ivx, 1);
+    var vPx = num(S);
+    return [
+      { id: 'compra-forte', nome: 'Compra forte', sub: 'Alta acelerada', lado: 'alta', regime: 'negativo', itens: [
+        it('Delta positivo', dPos, vD, 2), it('ΔDelta positivo', ddPos, vDD), it('Gamma negativo', gNeg, vG, 2), it('ΔGamma negativo', dgNeg, vDG),
+        it('Skew positivo', skPos, vSk), it('IVX subindo', ivSobe, vIv), it('Open Interest concentrado em calls acima do preço', callsAcima, null),
+        it('Preço rompendo ou sustentando acima do C1', c1 ? S > c1 : null, c1 ? 'C1 ' + num(c1) : null),
+        it('Distante do P1', p1 ? S - p1 > x.longe : null, p1 ? 'P1 ' + num(p1) : null), it('Acima do HVL', hvl ? S > hvl : null, hvl ? 'HVL ' + num(hvl) : null)
+      ] },
+      { id: 'venda-forte', nome: 'Venda forte', sub: 'Baixa acelerada', lado: 'baixa', regime: 'negativo', itens: [
+        it('Delta negativo', dNeg, vD, 2), it('ΔDelta negativo', ddNeg, vDD), it('Gamma negativo', gNeg, vG, 2), it('ΔGamma negativo', dgNeg, vDG),
+        it('Skew negativo', skNeg, vSk), it('IVX subindo', ivSobe, vIv), it('Open Interest concentrado em puts abaixo do preço', putsAbaixo, null),
+        it('Preço perdendo o P1', p1 ? S < p1 : null, p1 ? 'P1 ' + num(p1) : null),
+        it('Distante do C1', c1 ? c1 - S > x.longe : null, c1 ? 'C1 ' + num(c1) : null), it('Abaixo do HVL', hvl ? S < hvl : null, hvl ? 'HVL ' + num(hvl) : null)
+      ] },
+      { id: 'compra-controlada', nome: 'Compra controlada', sub: 'Alta organizada', lado: 'alta', regime: 'positivo', itens: [
+        it('Delta positivo', dPos, vD, 2), it('ΔDelta positivo', ddPos, vDD), it('Gamma positivo', gPos, vG, 2), it('ΔGamma positivo', dgPos, vDG),
+        it('Skew levemente positivo ou neutro', x.skew == null ? null : x.skew > -0.05, vSk), it('IVX estável ou caindo', ivEstCai, vIv),
+        it('Open Interest relevante em calls acima do preço', callsAcima, null),
+        it('Preço caminhando em direção ao C1', c1 ? S < c1 && dPos : null, c1 ? 'C1 ' + num(c1) : null),
+        it('Acima do P1', p1 ? S > p1 : null, p1 ? 'P1 ' + num(p1) : null), it('Próximo ou acima do HVL', hvl ? S > hvl - x.perto : null, hvl ? 'HVL ' + num(hvl) : null)
+      ] },
+      { id: 'venda-controlada', nome: 'Venda controlada', sub: 'Baixa organizada', lado: 'baixa', regime: 'positivo', itens: [
+        it('Delta negativo', dNeg, vD, 2), it('ΔDelta negativo', ddNeg, vDD), it('Gamma positivo', gPos, vG, 2), it('ΔGamma positivo', dgPos, vDG),
+        it('Skew levemente negativo ou neutro', x.skew == null ? null : x.skew < 0.05, vSk), it('IVX estável ou caindo', ivEstCai, vIv),
+        it('Open Interest relevante em puts abaixo do preço', putsAbaixo, null),
+        it('Preço caminhando em direção ao P1', p1 ? S > p1 && dNeg : null, p1 ? 'P1 ' + num(p1) : null),
+        it('Abaixo do C1', c1 ? S < c1 : null, c1 ? 'C1 ' + num(c1) : null), it('Próximo ou abaixo do HVL', hvl ? S < hvl + x.perto : null, hvl ? 'HVL ' + num(hvl) : null)
+      ] },
+      { id: 'compressao', nome: 'Compressão', sub: 'Mercado preso / lateral', lado: 'lateral', regime: 'positivo', itens: [
+        it('Delta próximo de neutro', Math.abs(x.dRel) < 0.15, vD), it('ΔDelta fraco', Math.abs(x.dDelta) < Math.abs(x.delta) * 0.1 + 1, vDD),
+        it('Gamma fortemente positivo', x.gRel > 0.3, vG, 2), it('ΔGamma positivo', dgPos, vDG), it('Skew neutro', skNeutro, vSk), it('IVX caindo', ivCai, vIv),
+        it('Grande Open Interest próximo ao preço', x.oiPertoPct > 0.35, pct(x.oiPertoPct, 0) + ' do OI'),
+        it('Preço entre P1 e C1', p1 && c1 ? S > Math.min(p1, c1) && S < Math.max(p1, c1) : null, p1 && c1 ? num(p1) + ' – ' + num(c1) : null, 2),
+        it('Próximo do HVL', hvl ? Math.abs(S - hvl) <= x.perto * 1.5 : null, hvl ? 'HVL ' + num(hvl) : null)
+      ] },
+      { id: 'explosao', nome: 'Explosão', sub: 'Rompimento', lado: dirSobe ? 'alta' : 'baixa', regime: 'negativo', itens: [
+        it('Delta fortemente positivo ou negativo', Math.abs(x.dRel) > 0.35, vD, 2), it('ΔDelta aumentando rapidamente', x.delta ? x.dDelta / x.delta > 0.15 : null, vDD, 2),
+        it('Gamma negativo', gNeg, vG), it('ΔGamma negativo', dgNeg, vDG),
+        it('Skew acompanhando a direção', x.skew == null ? null : (dirSobe ? x.skew > 0 : x.skew < 0), vSk), it('IVX subindo forte', ivSobeForte, vIv, 2),
+        it('Open Interest elevado no strike rompido', c1 && S > c1 ? true : p1 && S < p1 ? true : false, null),
+        it('Rompimento do C1 ou perda do P1', c1 && p1 ? S > c1 || S < p1 : null, vPx),
+        it('Preço ultrapassando o HVL na direção do fluxo', hvl ? (dirSobe ? S > hvl : S < hvl) : null, hvl ? 'HVL ' + num(hvl) : null)
+      ] }
+    ];
+  }
+
+  /* ---------- plano de execução por cenário (níveis da escada C1..C3 / P1..P3) ---------- */
+  function plano(id, x) {
+    var L = x.L, c = L.c, p = L.p, S = x.S, m = x.mov;
+    var acimaC = c.filter(function (k) { return k > S; }).sort(function (a, b) { return a - b; });
+    var abaixoC = c.filter(function (k) { return k <= S; }).sort(function (a, b) { return b - a; });
+    var abaixoP = p.filter(function (k) { return k < S; }).sort(function (a, b) { return b - a; });
+    var acimaP = p.filter(function (k) { return k >= S; }).sort(function (a, b) { return a - b; });
+    var hvl = L.hvl;
+    function nv(k, rot) { return k ? rot + ' ' + num(k) : null; }
+    switch (id) {
+      case 'compra-forte': return {
+        resumo: 'Regime de gama negativo: o hedge do dealer compra a alta e acelera o movimento. Operar a FAVOR — rompimentos, pullbacks e retrações de Fibonacci.',
+        entradas: [abaixoC[0] ? 'Comprar o pullback no ' + nv(abaixoC[0], 'C' + (c.indexOf(abaixoC[0]) + 1)) : null, abaixoC[1] ? 'Comprar o pullback no ' + nv(abaixoC[1], 'C' + (c.indexOf(abaixoC[1]) + 1)) : null, c[0] && S < c[0] ? 'Comprar o rompimento e sustentação acima do ' + nv(c[0], 'C1') : null].filter(Boolean),
+        alvos: [acimaC[0] ? nv(acimaC[0], 'Próxima parede') : null, 'Movimento esperado: ' + num(S + m)].filter(Boolean),
+        invalida: hvl ? 'Voltar para baixo do HVL ' + num(hvl) : 'Perder o último pullback',
+        marcas: { compra: abaixoC.slice(0, 2).concat(c[0] && S < c[0] ? [c[0]] : []), alvo: acimaC.slice(0, 1).concat([S + m]), stop: hvl ? [hvl] : [] }
+      };
+      case 'venda-forte': return {
+        resumo: 'Regime de gama negativo: o hedge do dealer vende a baixa e acelera a queda. Operar a FAVOR — perdas de suporte, pullbacks e retrações de Fibonacci.',
+        entradas: [acimaP[0] ? 'Vender o pullback no ' + nv(acimaP[0], 'P' + (p.indexOf(acimaP[0]) + 1)) : null, acimaP[1] ? 'Vender o pullback no ' + nv(acimaP[1], 'P' + (p.indexOf(acimaP[1]) + 1)) : null, p[0] && S > p[0] ? 'Vender a perda do ' + nv(p[0], 'P1') : null].filter(Boolean),
+        alvos: [p[0] && S > p[0] ? nv(p[0], 'Alvo principal P1') : (abaixoP[0] ? nv(abaixoP[0], 'Próximo suporte') : null), 'Movimento esperado: ' + num(S - m)].filter(Boolean),
+        invalida: hvl ? 'Voltar para cima do HVL ' + num(hvl) : 'Recuperar o último pullback',
+        marcas: { venda: acimaP.slice(0, 2).concat(p[0] && S > p[0] ? [p[0]] : []), alvo: (p[0] && S > p[0] ? [p[0]] : abaixoP.slice(0, 1)).concat([S - m]), stop: hvl ? [hvl] : [] }
+      };
+      case 'compra-controlada': return {
+        resumo: 'Regime de gama positivo: o dealer vende a resistência e compra o suporte, mantendo os preços equilibrados. Alta mais lenta e organizada — operar a REVERSÃO nas paredes.',
+        entradas: [abaixoP[0] ? 'Comprar a rejeição no ' + nv(abaixoP[0], 'P' + (p.indexOf(abaixoP[0]) + 1)) : null, hvl && hvl < S ? 'Comprar o reteste do ' + nv(hvl, 'HVL') : null,
+          acimaC[0] ? 'Vender (ou realizar) após o preço absorver o ' + nv(acimaC[0], 'C' + (c.indexOf(acimaC[0]) + 1)) : null].filter(Boolean),
+        alvos: [c[0] ? nv(c[0], 'C1') : null].filter(Boolean),
+        invalida: p[0] ? 'Perder o P1 ' + num(p[0]) + ' (regime pode virar)' : 'Perder o HVL',
+        marcas: { compra: abaixoP.slice(0, 1).concat(hvl && hvl < S ? [hvl] : []), venda: acimaC.slice(0, 2), alvo: c[0] ? [c[0]] : [], stop: p[0] ? [p[0]] : [] }
+      };
+      case 'venda-controlada': return {
+        resumo: 'Regime de gama positivo: o dealer vende a resistência e compra o suporte. Baixa mais lenta e organizada — vender a resistência e comprar o suporte com disciplina.',
+        entradas: [acimaP[0] ? 'Vender a resistência no ' + nv(acimaP[0], 'P' + (p.indexOf(acimaP[0]) + 1)) : (hvl && hvl > S ? 'Vender o reteste do ' + nv(hvl, 'HVL') : null),
+          p[0] && S > p[0] ? 'Comprar a rejeição no ' + nv(p[0], 'P1') : (abaixoP[0] ? 'Comprar a rejeição no ' + nv(abaixoP[0], 'P' + (p.indexOf(abaixoP[0]) + 1)) : null)].filter(Boolean),
+        alvos: [p[0] ? nv(p[0], 'P1') : null].filter(Boolean),
+        invalida: c[0] ? 'Romper o C1 ' + num(c[0]) : 'Recuperar o HVL',
+        marcas: { venda: acimaP.slice(0, 1).concat(hvl && hvl > S && !acimaP.length ? [hvl] : []), compra: p[0] && S > p[0] ? [p[0]] : abaixoP.slice(0, 1), alvo: p[0] ? [p[0]] : [], stop: c[0] ? [c[0]] : [] }
+      };
+      case 'compressao': return {
+        resumo: 'Dealers fortemente posicionados para controlar o mercado: preço tende a oscilar entre suportes e resistências, com baixa probabilidade de tendência forte.',
+        entradas: [p[0] ? 'Comprar perto do ' + nv(p[0], 'P1') : null, c[0] ? 'Vender perto do ' + nv(c[0], 'C1') : null, 'Evitar comprar máximas e vender mínimas no meio da faixa'].filter(Boolean),
+        alvos: [hvl ? nv(hvl, 'HVL (meio da faixa)') : null].filter(Boolean),
+        invalida: 'Fechar fora da faixa P1–C1 (pode virar explosão)',
+        marcas: { compra: p[0] ? [p[0]] : [], venda: c[0] ? [c[0]] : [], alvo: hvl ? [hvl] : [], stop: [] }
+      };
+      default: {
+        var sobe = x.delta >= 0;
+        return {
+          resumo: 'O mercado encontrou uma direção e os dealers precisam perseguir o movimento com o hedge. Ambiente para movimentos explosivos — operar a favor, no reteste do nível rompido.',
+          entradas: [sobe ? (c[0] ? 'Comprar o reteste do ' + nv(c[0], 'C1') + ' rompido' : null) : (p[0] ? 'Vender o reteste do ' + nv(p[0], 'P1') + ' perdido' : null), hvl ? 'Confirmação: preço do lado ' + (sobe ? 'de cima' : 'de baixo') + ' do HVL ' + num(hvl) : null].filter(Boolean),
+          alvos: ['Movimento esperado: ' + num(sobe ? S + m : S - m)],
+          invalida: sobe ? (c[0] ? 'Voltar para dentro, abaixo do C1 ' + num(c[0]) : 'Voltar abaixo do HVL') : (p[0] ? 'Voltar para dentro, acima do P1 ' + num(p[0]) : 'Voltar acima do HVL'),
+          marcas: sobe ? { compra: c[0] ? [c[0]] : [], alvo: [S + m], stop: hvl ? [hvl] : [] } : { venda: p[0] ? [p[0]] : [], alvo: [S - m], stop: hvl ? [hvl] : [] }
+        };
+      }
+    }
+  }
+
+  /* assimetria C/P: IV da call 5% acima ÷ IV da put 5% abaixo − 1 */
+  function skew(R) {
+    var S = R.spot, cp = null, pp = null;
+    (R.linhas || []).forEach(function (l) {
+      if (!(l.iv > 0)) { return; }
+      if (l.s.tipo === 'c' && (!cp || Math.abs(l.s.k - S * 1.05) < Math.abs(cp.s.k - S * 1.05))) { cp = l; }
+      if (l.s.tipo === 'p' && (!pp || Math.abs(l.s.k - S * 0.95) < Math.abs(pp.s.k - S * 0.95))) { pp = l; }
+    });
+    return cp && pp ? cp.iv / pp.iv - 1 : null;
+  }
+  function analisa(ctx) {
+    if (!ctx || !ctx.R) { return null; }
+    if (ctx.skew === undefined) { ctx.skew = skew(ctx.R); }
+    var x = leitura(ctx), cs = cenarios(x);
+    cs.forEach(function (c) {
+      var val = c.itens.filter(function (i) { return i.ok != null; });
+      c.acertos = val.filter(function (i) { return i.ok; }).length;
+      c.validos = val.length;
+      /* critérios essenciais do cenário (direção do delta, sinal do gama, ignição) pesam em dobro */
+      var pt = 0, pv = 0; val.forEach(function (i) { pv += i.p; if (i.ok) { pt += i.p; } });
+      c.score = pv ? pt / pv : 0;
+    });
+    var ord = cs.slice().sort(function (a, b) { return b.score - a.score; });
+    var top = ord[0], forca = top.score >= 0.8 ? 'forte' : top.score >= 0.65 ? 'moderado' : top.score >= 0.5 ? 'fraco' : 'indefinido';
+    var vies = top.score < 0.5 ? 'Sem cenário claro' : top.lado === 'alta' ? 'Viés comprador' : top.lado === 'baixa' ? 'Viés vendedor' : 'Viés lateral';
+    return { ativo: ctx.ativo, venc: ctx.venc, x: x, cenarios: cs, ordem: ord, top: top, forca: forca, vies: vies, plano: plano(top.id, x), quando: Date.now() };
+  }
+
+  /* ---------- painel ---------- */
+  var COR = { 'compra-forte': 'cf', 'venda-forte': 'vf', 'compra-controlada': 'cc', 'venda-controlada': 'vc', compressao: 'cp', explosao: 'ex' };
+  function html(r) {
+    if (!r) { return '<p class="mo-vazio">Sem dados para analisar.</p>'; }
+    var t = r.top, x = r.x, p = r.plano, L = x.L;
+    function marca(ok) { return ok == null ? '<b class="ap-n" title="sem dado">–</b>' : ok ? '<b class="ap-s">✓</b>' : '<b class="ap-x">✕</b>'; }
+    var setas = [['Delta', x.delta], ['ΔDelta', x.dDelta], ['Gamma', x.gama], ['ΔGamma', x.dGama], ['Skew', x.skew], ['IVX', x.ivx]].map(function (s) {
+      var v = s[1], d = v == null ? '—' : v > 0 ? '↑' : v < 0 ? '↓' : '↔';
+      return '<span data-d="' + (v == null ? 'n' : v > 0 ? 'p' : 'm') + '"><em>' + s[0] + '</em><b>' + d + '</b></span>';
+    }).join('');
+    var lad = [];
+    L.c.forEach(function (k, i) { lad.push({ k: k, r: 'C' + (i + 1), t: 'c' }); });
+    L.p.forEach(function (k, i) { lad.push({ k: k, r: 'P' + (i + 1), t: 'p' }); });
+    if (L.hvl) { lad.push({ k: L.hvl, r: 'HVL', t: 'h' }); }
+    lad.push({ k: x.S, r: 'Preço', t: 'px' });
+    lad.sort(function (a, b) { return b.k - a.k; });
+    var h = '<div class="ap" data-c="' + COR[t.id] + '">' +
+      '<div class="ap-top"><div class="ap-cen"><small>Cenário identificado · ' + esc(r.ativo) + (r.venc ? ' · venc. ' + esc(r.venc) : '') + '</small><b>' + esc(t.nome) + '</b><span>' + esc(t.sub) + '</span></div>' +
+      '<div class="ap-vies"><b>' + esc(r.vies) + '</b><span>Força ' + r.forca + ' · ' + t.acertos + '/' + t.validos + ' critérios</span><i style="--p:' + Math.round(t.score * 100) + '%"></i></div>' +
+      '<button type="button" class="mo-bt mo-ver" data-a="apd-plota">Plotar no gráfico ↗</button></div>' +
+      '<div class="ap-setas">' + setas + '</div>' +
+      '<div class="ap-grid"><section class="ap-chk"><h4>O que procurar — ' + esc(t.nome) + '</h4><ul>' +
+      t.itens.map(function (i) { return '<li' + (i.p > 1 ? ' data-e="1"' : '') + '>' + marca(i.ok) + '<span>' + esc(i.t) + (i.p > 1 ? ' <small>essencial</small>' : '') + '</span>' + (i.v ? '<em>' + esc(i.v) + '</em>' : '') + '</li>'; }).join('') + '</ul></section>' +
+      '<section class="ap-plano"><h4>Plano de execução</h4><p>' + esc(p.resumo) + '</p>' +
+      '<dl><dt>Entradas</dt>' + p.entradas.map(function (e) { return '<dd>' + esc(e) + '</dd>'; }).join('') +
+      '<dt>Alvos</dt>' + p.alvos.map(function (e) { return '<dd>' + esc(e) + '</dd>'; }).join('') +
+      '<dt>Invalidação</dt><dd>' + esc(p.invalida) + '</dd></dl></section>' +
+      '<section class="ap-esc"><h4>Escada de níveis</h4><ul>' + lad.map(function (n) {
+        return '<li data-t="' + n.t + '"><span>' + n.r + '</span><b>' + num(n.k) + '</b><em>' + (n.t === 'px' ? '' : pct(n.k / x.S - 1, 2)) + '</em></li>';
+      }).join('') + '</ul></section></div>' +
+      '<section class="ap-outros"><h4>Aderência aos 6 cenários</h4>' + r.ordem.map(function (c) {
+        return '<div data-c="' + COR[c.id] + '"><span>' + esc(c.nome) + '</span><i><s style="width:' + Math.round(c.score * 100) + '%"></s></i><b>' + c.acertos + '/' + c.validos + '</b></div>';
+      }).join('') + '</section>' +
+      '<p class="mo-leg">ΔDelta e ΔGamma: ' + esc(x.fonteD) + '. Critérios essenciais pesam em dobro; os marcados com – ainda não têm dado e não contam na nota. ' +
+      'Leitura automática da metodologia Delta Hedge a partir das opções; não é recomendação. Confirme com o seu operacional.</p></div>';
+    return h;
+  }
+
+  global.MXAPD = { analisa: analisa, html: html, niveis: niveis, skew: skew };
 })(window);
 </script>
 </body>
