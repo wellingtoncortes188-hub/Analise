@@ -23999,7 +23999,7 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
     ['oi', 'Contratos em aberto'], ['doi', 'Variação do dia']
   ];
   var LS = 'mx360.opcoes.v1';
-  var st = { ativo: 'PETR4', escolha: 'prox', vencs: [], todas: null, dados: null, R: null, MX: null, sel: null, aba: 'matriz', met: 'gex', faixa: 0.12, tab: 'strike',
+  var st = { ativo: 'PETR4', escolha: 'todos', vencs: [], todas: null, dados: null, R: null, MX: null, sel: null, aba: 'matriz', met: 'gex', faixa: 0.12, tab: 'strike',
     fotosMet: 'precos', dias: 1, fotos: null, carregando: false, erro: '', spotHora: null, linhas: [] };
   var root = null, fioSpot = 0, fioMapa = 0;
   try { var sv = JSON.parse(localStorage.getItem(LS) || '{}'); ['ativo', 'met', 'faixa', 'aba', 'tab', 'fotosMet'].forEach(function (k) { if (sv[k] != null) { st[k] = sv[k]; } }); } catch (e) {}
@@ -24181,7 +24181,7 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
         if (ATIVOS.indexOf(v) < 0) { var op = doc.createElement('option'); op.textContent = v; e.target.insertBefore(op, e.target.lastChild); }
         e.target.value = v;
       }
-      st.ativo = v; st.escolha = 'prox'; st.vencs = []; st.fotos = null; st.ivr = null; st.hist = null; salva();
+      st.ativo = v; st.escolha = 'todos'; st.vencs = []; st.fotos = null; st.ivr = null; st.hist = null; salva();
       carregaVencs();
     }
     if (k === 'venc') { escolheVenc(e.target.value); }
@@ -24191,7 +24191,7 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
   function carregaVencs() {
     st.carregando = true; status();
     pede({ acao: 'vencimentos', ativo: st.ativo }).then(function (r) {
-      st.vencs = r.vencimentos || [];
+      st.vencs = (r.vencimentos || []).filter(function (v) { return Date.parse(v + 'T20:00:00Z') > Date.now(); });
       st.todas = null;
       var s = q('select[data-k="venc"]');
       s.innerHTML = '<option value="prox">Mais próximo' + (st.vencs[0] ? ' (' + dataBR(st.vencs[0]) + ')' : '') + '</option>' +
@@ -24443,7 +24443,8 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
         var at = it[0], ln = { ativo: at, peso: it[1] };
         linhas.push(ln);
         return pede({ acao: 'vencimentos', ativo: at }).then(function (r) {
-          var v = (r.vencimentos || []).slice(0, 1);
+          /* próximos 4 vencimentos juntos: semanais têm pouco contrato em aberto, o mensal domina */
+          var v = (r.vencimentos || []).filter(function (d) { return Date.parse(d + 'T20:00:00Z') > Date.now(); }).slice(0, 4);
           if (!v.length) { throw { erro: 'sem opções listadas' }; }
           return pede({ acao: 'mapa', ativo: at, vencs: v });
         }).then(function (d) {
@@ -24451,7 +24452,7 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
           var R = M.calcula({ spot: d.spot, series: d.series, ref: M.refFech(d) }, { passos: 60 });
           ln.spot = d.spot; ln.var = d.spotAnterior ? d.spot / d.spotAnterior - 1 : null; ln.venc = d.vencs[0];
           ln.R = R;
-          ln.apd = global.MXAPD ? global.MXAPD.analisa({ R: R, ativo: at, venc: dataBR(d.vencs[0]), fotos: null }) : null;
+          ln.apd = global.MXAPD ? global.MXAPD.analisa({ R: R, ativo: at, venc: 'próximos ' + d.vencs.length, fotos: null }) : null;
           ln.zona = global.MXOpcoesIndicador ? global.MXOpcoesIndicador.zonas(R).sinal : null;
         }).catch(function (j) {
           var m = (j && j.erro) || 'sem dados';
@@ -24508,7 +24509,7 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
           '<td>' + (l.zona ? esc(l.zona.curto) : '—') + '</td>' +
           '<td><button type="button" class="mo-bt" data-a="termo-abre" data-at="' + it[0] + '">Abrir</button></td></tr>';
       }).join('') + '</tbody></table></div>' +
-      '<p class="mo-leg">Cada ação é analisada no vencimento mais próximo pela metodologia APD. O viés do índice soma os vieses pelo peso de cada ação no Ibovespa (pesos de ' + PESOS.data + '). ' +
+      '<p class="mo-leg">Cada ação é analisada nos 4 próximos vencimentos somados (semanais + mensal) pela metodologia APD. O viés do índice soma os vieses pelo peso de cada ação no Ibovespa (pesos de ' + PESOS.data + '). ' +
       'É um termômetro: os outros papéis do índice, o fluxo estrangeiro, o dólar e os juros também mexem no WIN. Confirme com o seu operacional.</p></div>';
     return h;
   }
@@ -25200,7 +25201,7 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
     if (!forca && c && Date.now() - c.at < 30 * 60000) { st.dados = c.dados; recalcula(); return; }
     st.carregando = true; st.erro = ''; pintaSelo();
     pede({ acao: 'vencimentos', ativo: ativo }).then(function (r) {
-      var v = (r.vencimentos || []).slice(0, 1);
+      var v = (r.vencimentos || []).filter(function (d) { return Date.parse(d + 'T20:00:00Z') > Date.now(); }).slice(0, 4);
       if (!v.length) { throw { erro: 'sem opções listadas' }; }
       return pede({ acao: 'mapa', ativo: ativo, vencs: v });
     }).then(function (d) {
