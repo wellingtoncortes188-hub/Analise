@@ -4273,6 +4273,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var BRAPI = 'https://brapi.dev/api';
   var B3_FREE = { PETR4: 1, VALE3: 1, ITUB4: 1, MGLU3: 1 };
   var B3_IV = { '1m': '1m', '5m': '5m', '15m': '15m', '30m': '30m', '1h': '60m', '1d': '1d', '1w': '1wk' };
+  /* tempos que a brapi nao tem: montados juntando velas menores (4h e 45m comecam na abertura do pregao, 10h) */
+  var B3_AGG = { '3m': { base: '1m', ms: 180000, off: 0 }, '45m': { base: '15m', ms: 2700000, off: 46800000 }, '4h': { base: '1h', ms: 14400000, off: 46800000 } };
+  /* quanto historico pedir em cada tempo (a brapi corta o intraday: ~5 dias no 1m/5m, ~1 semana no 15m, ~2 meses no 60m) */
+  var B3_RANGES = { '1m': ['5d'], '5m': ['5d'], '15m': ['1mo', '5d'], '30m': ['1mo', '5d'], '60m': ['6mo', '3mo', '1mo', '5d'], '1d': ['5y', '2y', '1y', '3mo'], '1wk': ['max', '10y', '5y', '1y'] };
+  /* futuros da B3 (contrato vigente): so velas diarias de fechamento, pela funcao do servidor */
+  var B3_FUT = { 'WIN1!': ['WIN', 'Mini Ibovespa · contrato vigente', 0], 'IND1!': ['IND', 'Ibovespa cheio · contrato vigente', 0],
+    'WDO1!': ['WDO', 'Mini dólar · contrato vigente', 1], 'DOL1!': ['DOL', 'Dólar cheio · contrato vigente', 1] };
   var B3_IDX = { '^BVSP': ['IBOV', 'Ibovespa'], 'IFIX.SA': ['IFIX', 'Fundos imobiliários'] };
   var B3_TOKEN = 'mx360.brapi.token', B3_PLAN = 'mx360.brapi.plano', B3_LIST = 'mx360.b3.lista.v1';
   var b3 = {}, b3Last = {}, b3ListMem = null;
@@ -4303,15 +4310,17 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function b3Sym(id) {
     id = String(id || '');
     if (b3[id]) { return b3[id]; }
-    if (B3_IDX[id]) { return b3Add({ stock: id }); }
+    if (B3_IDX[id] || B3_FUT[id]) { return b3Add({ stock: id }); }
     if (/^[A-Z]{4}[0-9]{1,2}$/.test(id)) { return b3Add({ stock: id }); }
     return null;
   }
   function b3Add(it) {
-    var id = it.stock, ix = B3_IDX[id], s = b3[id];
+    var id = it.stock, ix = B3_IDX[id], fu = B3_FUT[id], s = b3[id];
     if (!s) {
-      s = b3[id] = { id: id, label: ix ? ix[0] : id, base: ix ? ix[0] : id, prec: 2, src: 'b3', cat: ix ? 'indices' : 'acoes' };
+      s = b3[id] = fu ? { id: id, label: fu[0], base: fu[0], prec: fu[2], src: 'b3', cat: 'futuros', fut: fu[0] }
+        : { id: id, label: ix ? ix[0] : id, base: ix ? ix[0] : id, prec: 2, src: 'b3', cat: ix ? 'indices' : 'acoes' };
     }
+    if (fu) { s.name = fu[1]; return s; }
     if (ix) { s.name = ix[1]; }
     else if (it.name && it.name !== id) { s.name = it.name; }
     if (it.logo) { s.logo = it.logo; }
@@ -4327,7 +4336,32 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     e.b3 = true;
     return e;
   }
+  /* Sem token proprio, quem esta logado usa a funcao do servidor (plano Pro da plataforma, token escondido). */
+  function b3Servidor() {
+    var S = global.MXServidor;
+    return !b3Token() && S && S.ok && S.sb && S.sb.functions ? S : null;
+  }
+  function b3Srv(corpo) {
+    var S = b3Servidor();
+    if (!S) { return Promise.reject(b3Err('token')); }
+    return S.sb.functions.invoke('brapi-dados', { body: corpo }).then(function (r) {
+      if (r.error) {
+        var st = (r.error.context && r.error.context.status) || 0;
+        throw b3Err(st === 401 ? 'login' : st === 402 || st === 403 ? 'plan' : 'net', st);
+      }
+      return r.data;
+    }, function () { throw b3Err('net'); });
+  }
   function b3Get(path, useToken) {
+    if (useToken && b3Servidor()) {
+      return b3Srv({ acao: 'get', path: path }).catch(function (e) {
+        if (e.code === 'login') { return b3Direto(path, false); }
+        throw e;
+      });
+    }
+    return b3Direto(path, useToken);
+  }
+  function b3Direto(path, useToken) {
     var t = useToken ? b3Token() : '', url = BRAPI + path;
     if (t) { url += (path.indexOf('?') < 0 ? '?' : '&') + 'token=' + encodeURIComponent(t); }
     return fetch(url).then(function (res) {
@@ -4405,59 +4439,103 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       high: +q.regularMarketDayHigh, low: +q.regularMarketDayLow, volBase: +q.regularMarketVolume || 0, volQuote: 0
     };
   }
-  /* Antes de pedir a brapi: sem token so os ativos liberados; intraday so se o plano ja nao recusou. */
+  /* Antes de pedir a brapi: sem token (e sem servidor) so os ativos liberados; intraday so se o plano ja nao recusou. */
   function b3Intra(iv) { return iv !== '1d' && iv !== '1wk'; }
   function b3Check(id, interval) {
     var iv = B3_IV[interval];
     if (!iv) { return b3Err('iv'); }
+    if (b3Servidor()) { return null; }
     if (!b3Token() && !B3_FREE[id]) { return b3Err('token'); }
     if (b3Intra(iv) && b3Plan().intra === false) { return b3Err('plan', 403); }
     return null;
   }
-  function b3Klines(id, interval) {
-    var e = b3Check(id, interval), iv = B3_IV[interval], range;
-    if (e) { return Promise.reject(e); }
-    range = b3Intra(iv) ? '5d' : (b3Token() && b3Plan().ano !== false ? '1y' : '3mo');
-    function ask(rg) {
-      return b3Get('/quote/' + encodeURIComponent(id) + '?range=' + rg + '&interval=' + iv, true);
+  /* Junta velas em baldes de "ms" (com deslocamento "off", ex.: 13h UTC = abertura do pregao). */
+  function b3Junta(rows, ms, off) {
+    var out = [], i, r, ini, u;
+    for (i = 0; i < rows.length; i++) {
+      r = rows[i];
+      ini = Math.floor((r.t - off) / ms) * ms + off;
+      u = out.length ? out[out.length - 1] : null;
+      if (u && u.t === ini) {
+        if (r.h > u.h) { u.h = r.h; }
+        if (r.l < u.l) { u.l = r.l; }
+        u.c = r.c; u.v += r.v || 0; u.x = r.x;
+      } else { out.push({ t: ini, o: r.o, h: r.h, l: r.l, c: r.c, v: r.v || 0, x: r.x }); }
     }
-    return ask(range).catch(function (err) {
-      var refused = err.code === 'plan' || (err.code === 'net' && err.status === 400);
-      if (refused && b3Intra(iv)) { b3Learn('intra', false); throw b3Err('plan', err.status); }
-      if (refused && range === '1y') { b3Learn('ano', false); range = '3mo'; return ask(range); }
-      throw err;
-    }).then(function (j) {
+    return out;
+  }
+  /* Futuro (contrato vigente): velas diarias; semanal = diarias somadas por semana (segunda a sexta). */
+  function b3Futuro(id, interval) {
+    var s = b3Sym(id);
+    if (interval !== '1d' && interval !== '1w') { return Promise.reject(b3Err('fut')); }
+    if (!b3Servidor()) { return Promise.reject(b3Err('token')); }
+    return b3Srv({ acao: 'futuro', ativo: s.fut }).then(function (j) {
+      var rows = (j && j.velas || []).map(function (r) { return { t: r.t, o: +r.o, h: +r.h, l: +r.l, c: +r.c, v: +r.v || 0 }; });
+      if (!rows.length) { throw b3Err('empty'); }
+      if (j.contrato) { s.name = s.name.split(' · ')[0] + ' · ' + j.contrato; s.contrato = j.contrato; }
+      rows.forEach(function (r) { r.x = true; });
+      var u = rows[rows.length - 1], a = rows[rows.length - 2];
+      b3Last[id] = { last: u.c, change: a ? u.c - a.c : 0, changePct: a ? (u.c / a.c - 1) * 100 : 0, high: u.h, low: u.l, volBase: u.v, volQuote: 0 };
+      return interval === '1w' ? b3Junta(rows, 604800000, 345600000) : rows;
+    });
+  }
+  function b3Klines(id, interval) {
+    if (B3_FUT[id]) { return b3Futuro(id, interval); }
+    var ag = B3_AGG[interval];
+    if (ag) {
+      return b3Klines(id, ag.base).then(function (rows) { return b3Junta(rows, ag.ms, ag.off); });
+    }
+    var e = b3Check(id, interval), iv = B3_IV[interval], rgs;
+    if (e) { return Promise.reject(e); }
+    rgs = (B3_RANGES[iv] || ['5d']).slice();
+    if (!b3Servidor() && !b3Intra(iv)) { rgs = b3Token() && b3Plan().ano !== false ? ['1y', '3mo'] : ['3mo']; }
+    function ask(i) {
+      return b3Get('/quote/' + encodeURIComponent(id) + '?range=' + rgs[i] + '&interval=' + iv, true).catch(function (err) {
+        var refused = err.code === 'plan' || (err.code === 'net' && err.status === 400);
+        if (refused && i + 1 < rgs.length) { return ask(i + 1); }
+        if (refused && b3Intra(iv) && !b3Servidor()) { b3Learn('intra', false); }
+        throw err;
+      });
+    }
+    return ask(0).then(function (j) {
       var q = j && j.results && j.results[0], rows = b3Rows(q), tk = b3Ticker(q);
-      if (b3Intra(iv)) { b3Learn('intra', true); }
+      if (b3Intra(iv) && !b3Servidor()) { b3Learn('intra', true); }
       if (!rows.length) { throw b3Err('empty'); }
       rows[rows.length - 1].x = !b3Open();
       if (tk) { b3Last[id] = tk; }
       return rows;
     });
   }
-  /* Grafico da B3: a brapi nao tem socket; pergunta de novo a cada 3 min no pregao (30 min fora dele) e para
-     enquanto a aba do navegador esta escondida. A primeira cotacao vem junto com o historico. */
+  /* Grafico da B3: a brapi nao tem socket; pergunta de novo a cada 3 min no pregao (30 min fora dele; futuros a
+     cada 30 min) e para enquanto a aba do navegador esta escondida. Tempos montados (3m, 45m, 4h) somam o dia todo. */
   function b3Stream(id, interval, h) {
-    var stopped = false, timer = 0, iv = B3_IV[interval] || '1d', fails = 0;
+    var stopped = false, timer = 0, fails = 0, fut = !!B3_FUT[id], ag = B3_AGG[interval];
+    var iv = B3_IV[ag ? ag.base : interval] || '1d';
     function status(s) { if (h.onStatus) { h.onStatus(s); } }
     function next(ms) {
       clearTimeout(timer);
       if (!stopped) { timer = setTimeout(poll, ms); }
     }
+    function pede() {
+      if (fut) { return b3Futuro(id, interval); }
+      var rg = iv === '1d' ? '5d' : (iv === '1wk' ? '1mo' : '1d');
+      return b3Get('/quote/' + encodeURIComponent(id) + '?range=' + rg + '&interval=' + iv, true).then(function (j) {
+        var q = j && j.results && j.results[0], rows = b3Rows(q), tk = b3Ticker(q), open = b3Open();
+        rows.forEach(function (r, i) { r.x = i < rows.length - 1 || !open; });
+        if (tk) { b3Last[id] = tk; }
+        return ag ? b3Junta(rows, ag.ms, ag.off) : rows;
+      });
+    }
     function poll() {
       if (stopped) { return; }
       if (document.hidden) { next(60000); return; }
-      b3Get('/quote/' + encodeURIComponent(id) + '?range=' + (iv === '1d' ? '5d' : (iv === '1wk' ? '1mo' : '1d')) + '&interval=' + iv, true).then(function (j) {
+      pede().then(function (rows) {
         if (stopped) { return; }
-        var q = j && j.results && j.results[0], rows = b3Rows(q), tk = b3Ticker(q), open = b3Open();
         fails = 0;
-        rows.slice(-2).forEach(function (r, i, a) {
-          r.x = i < a.length - 1 || !open;
-          if (h.onCandle) { h.onCandle(r); }
-        });
-        if (tk) { b3Last[id] = tk; if (h.onTicker) { h.onTicker(tk); } }
+        rows.slice(-2).forEach(function (r) { if (h.onCandle) { h.onCandle(r); } });
+        if (b3Last[id] && h.onTicker) { h.onTicker(b3Last[id]); }
         status('delayed');
-        next(open ? 180000 : 1800000);
+        next(fut ? 1800000 : (b3Open() ? 180000 : 1800000));
       }, function (err) {
         if (stopped) { return; }
         fails++;
@@ -4470,7 +4548,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (b3Last[id] && h.onTicker) { h.onTicker(b3Last[id]); }
       status('delayed');
     }, 0);
-    next(b3Open() ? 180000 : 1800000);
+    next(fut ? 1800000 : (b3Open() ? 180000 : 1800000));
     function vis() { if (!document.hidden && !stopped) { next(1000); } }
     document.addEventListener('visibilitychange', vis);
     return {
@@ -4481,9 +4559,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       }
     };
   }
-  /* Cotacao avulsa (indices na watchlist): precisa de token. */
+  /* Cotacao avulsa (indices na watchlist). */
   function b3Quote(id) {
-    if (!b3Token() && !B3_FREE[id]) { return Promise.reject(b3Err('token')); }
+    if (B3_FUT[id]) { return b3Futuro(id, '1d').then(function () { return b3Last[id]; }); }
+    if (!b3Token() && !B3_FREE[id] && !b3Servidor()) { return Promise.reject(b3Err('token')); }
     return b3Get('/quote/' + encodeURIComponent(id), true).then(function (j) {
       var tk = b3Ticker(j && j.results && j.results[0]);
       if (!tk) { throw b3Err('empty'); }
@@ -4513,7 +4592,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
      45m = 3 velas de 15m, e o balde cai exatamente nas bordas de 15m. */
   var DERIV = { '45m': { base: '15m', ms: 2700000, bms: 900000 } };
 
-  function derivado(iv) { return DERIV[iv] || null; }
+  /* na B3 os tempos montados (3m, 45m, 4h) sao feitos no proprio bloco da brapi */
+  function derivado(iv, sym) { if (sym && isB3(sym)) { return null; } return DERIV[iv] || null; }
 
   /* Junta velas de um intervalo menor em baldes de "ms". */
   function junta(rows, ms) {
@@ -4537,7 +4617,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
   /* Historico: devolve [{ t, o, h, l, c, v }], com t em ms (abertura do candle). */
   function fetchKlines(symbol, interval, limit) {
-    var d = derivado(interval);
+    var d = derivado(interval, symbol);
     if (d) {
       return fetchKlines(symbol, d.base, Math.min(1000, Math.round((limit || 1000) * d.ms / d.bms))).then(function (rows) {
         return junta(rows, d.ms);
@@ -4710,7 +4790,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
   /* Grafico: candle em formacao + ticker de 24h. */
   function openStream(symbol, interval, h) {
-    if (derivado(interval)) { return derivStream(symbol, interval, h); }
+    if (derivado(interval, symbol)) { return derivStream(symbol, interval, h); }
     if (isB3(symbol)) { return b3Stream(symbol, interval, h); }
     var s = symbol.toLowerCase();
     return socket(s + '@kline_' + interval + '/' + s + '@ticker', 30000, function (stream, d) {
@@ -4772,7 +4852,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       setToken: b3SetToken,
       plan: b3Plan,
       open: b3Open,
-      free: B3_FREE
+      free: B3_FREE,
+      isFut: function (id) { return !!B3_FUT[id]; },
+      futuros: function () { return Object.keys(B3_FUT).map(b3Sym); },
+      servidor: function () { return !!b3Servidor(); }
     }
   };
 })(window);
@@ -14451,7 +14534,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var api, rows = [], stream = null, market = null, watch = null, ticks = {}, seq = 0;
 
   function $(id) { return document.getElementById(id); }
-  function prec() { return (global.MXData.bySymbol(st.sym) || {}).prec || 2; }
+  function prec() { var p = (global.MXData.bySymbol(st.sym) || {}).prec; return p != null ? p : 2; }
   function fmt(n) { return isFinite(n) ? n.toLocaleString('pt-BR', { minimumFractionDigits: prec(), maximumFractionDigits: prec() }) : '—'; }
   function dir(n) { return n > 0 ? 'up' : n < 0 ? 'down' : 'flat'; }
   function put(id, txt, d) { var e = $(id); if (!e) { return; } e.textContent = txt; if (d) { e.setAttribute('data-dir', d); } }
@@ -14605,6 +14688,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         live('offline', nomeF);
       });
       return;
+    }
+    /* futuros da B3: a brapi so tem o fechamento diario */
+    if (S.b3 && S.b3.isFut && S.b3.isFut(st.sym) && st.tf !== '1d' && st.tf !== '1w') {
+      st.tf = '1d'; save(); sync();
+      if (global.MXShell && global.MXShell.toast) { global.MXShell.toast('Futuros da B3: só velas diárias (fechamento do pregão).'); }
     }
     put('lgTf', st.tf);
     S.fetchKlines(st.sym, st.tf, 1000).then(function (r) {
@@ -18835,6 +18923,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       g.push({ nome: 'Favoritos', itens: f.map(function (id) { return item(id); }).filter(Boolean) });
     }
     if (global.MXData.b3) { g.push({ nome: 'Ações B3', itens: deB3() }); }
+    if (global.MXData.b3 && global.MXData.b3.futuros) { g.push({ nome: 'Futuros B3', itens: global.MXData.b3.futuros().map(b3Item) }); }
     g.push({ nome: 'Índices (EUA)', itens: deFonte('indices'), nota: 'Pelos ETFs que espelham cada índice' });
     g.push({ nome: 'Commodities', itens: deFonte('commodities').concat(
       (catalogo || []).filter(function (s) { return OURO[s.b] && s.q === 'USDT'; })) });
@@ -18955,6 +19044,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       /* código no formato da bolsa (PETR4, BOVA11) que ainda não está na lista: oferece direto */
       var cod = busca.toUpperCase().replace(/[^A-Z0-9^]/g, '');
       if (cod === 'IBOV') { cod = '^BVSP'; }
+      if (/^(WIN|WDO|IND|DOL)$/.test(cod)) { cod = cod + '1!'; }
       if (ehB3(cod) && !vistos[cod]) { todos.unshift(b3Item(cod)); }
       rail.hidden = true;
       lista.innerHTML = todos.length
