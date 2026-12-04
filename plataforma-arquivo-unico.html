@@ -3154,7 +3154,8 @@ html[data-ui-off~="perfil"] .topbar .tb-av,
 html[data-ui-off~="tf-1m"] .tf [data-tf="1m"],html[data-ui-off~="tf-3m"] .tf [data-tf="3m"],html[data-ui-off~="tf-5m"] .tf [data-tf="5m"],
 html[data-ui-off~="tf-15m"] .tf [data-tf="15m"],html[data-ui-off~="tf-30m"] .tf [data-tf="30m"],html[data-ui-off~="tf-45m"] .tf [data-tf="45m"],
 html[data-ui-off~="tf-1h"] .tf [data-tf="1h"],html[data-ui-off~="tf-4h"] .tf [data-tf="4h"],html[data-ui-off~="tf-1d"] .tf [data-tf="1d"],
-html[data-ui-off~="tf-1w"] .tf [data-tf="1w"],
+html[data-ui-off~="tf-1w"] .tf [data-tf="1w"],html[data-ui-off~="tf-2m"] .tf [data-tf="2m"],html[data-ui-off~="tf-90m"] .tf [data-tf="90m"],
+html[data-ui-off~="tf-1mo"] .tf [data-tf="1mo"],html[data-ui-off~="tf-3mo"] .tf [data-tf="3mo"],
 html[data-ui-off~="btnFit"] #btnFit,
 html[data-ui-off~="desenho"] .rail,
 html[data-ui-off~="direita"] .rrail,html[data-ui-off~="direita"] .rhandle,html[data-ui-off~="direita"] #side,
@@ -4272,11 +4273,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
      meses e atraso de 30 min; intraday (1m a 1h) so nos planos pagos. Sem book e sem negocios. */
   var BRAPI = 'https://brapi.dev/api';
   var B3_FREE = { PETR4: 1, VALE3: 1, ITUB4: 1, MGLU3: 1 };
-  var B3_IV = { '1m': '1m', '5m': '5m', '15m': '15m', '30m': '30m', '1h': '60m', '1d': '1d', '1w': '1wk' };
-  /* tempos que a brapi nao tem: montados juntando velas menores (4h e 45m comecam na abertura do pregao, 10h) */
-  var B3_AGG = { '3m': { base: '1m', ms: 180000, off: 0 }, '45m': { base: '15m', ms: 2700000, off: 46800000 }, '4h': { base: '1h', ms: 14400000, off: 46800000 } };
-  /* quanto historico pedir em cada tempo (a brapi corta o intraday: ~5 dias no 1m/5m, ~1 semana no 15m, ~2 meses no 60m) */
-  var B3_RANGES = { '1m': ['5d'], '5m': ['5d'], '15m': ['1mo', '5d'], '30m': ['1mo', '5d'], '60m': ['6mo', '3mo', '1mo', '5d'], '1d': ['5y', '2y', '1y', '3mo'], '1wk': ['max', '10y', '5y', '1y'] };
+  /* Tempos graficos da B3: SO os que a propria brapi entrega (nada montado juntando velas). */
+  var B3_IV = { '1m': '1m', '2m': '2m', '5m': '5m', '15m': '15m', '30m': '30m', '1h': '60m', '90m': '90m',
+    '1d': '1d', '1w': '1wk', '1mo': '1mo', '3mo': '3mo' };
+  /* quanto historico pedir em cada tempo (a brapi corta o intraday: ~5 dias no 1m/2m/5m, ~1 mes no 15m/30m,
+     ~2 meses no 60m/90m; diario, semanal, mensal e trimestral desde o inicio da serie) */
+  var B3_RANGES = { '1m': ['5d'], '2m': ['5d'], '5m': ['5d'], '15m': ['1mo', '5d'], '30m': ['1mo', '5d'],
+    '60m': ['6mo', '3mo', '1mo', '5d'], '90m': ['6mo', '3mo', '1mo', '5d'], '1d': ['max', '10y', '5y', '2y', '1y', '3mo'],
+    '1wk': ['max', '10y', '5y', '1y'], '1mo': ['max', '10y', '5y'], '3mo': ['max', '10y', '5y'] };
   /* futuros da B3 (contrato vigente): so velas diarias de fechamento, pela funcao do servidor */
   var B3_FUT = { 'WIN1!': ['WIN', 'Mini Ibovespa · contrato vigente', 0], 'IND1!': ['IND', 'Ibovespa cheio · contrato vigente', 0],
     'WDO1!': ['WDO', 'Mini dólar · contrato vigente', 1], 'DOL1!': ['DOL', 'Dólar cheio · contrato vigente', 1] };
@@ -4440,7 +4444,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     };
   }
   /* Antes de pedir a brapi: sem token (e sem servidor) so os ativos liberados; intraday so se o plano ja nao recusou. */
-  function b3Intra(iv) { return iv !== '1d' && iv !== '1wk'; }
+  function b3Intra(iv) { return iv !== '1d' && iv !== '1wk' && iv !== '1mo' && iv !== '3mo'; }
   function b3Check(id, interval) {
     var iv = B3_IV[interval];
     if (!iv) { return b3Err('iv'); }
@@ -4449,25 +4453,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (b3Intra(iv) && b3Plan().intra === false) { return b3Err('plan', 403); }
     return null;
   }
-  /* Junta velas em baldes de "ms" (com deslocamento "off", ex.: 13h UTC = abertura do pregao). */
-  function b3Junta(rows, ms, off) {
-    var out = [], i, r, ini, u;
-    for (i = 0; i < rows.length; i++) {
-      r = rows[i];
-      ini = Math.floor((r.t - off) / ms) * ms + off;
-      u = out.length ? out[out.length - 1] : null;
-      if (u && u.t === ini) {
-        if (r.h > u.h) { u.h = r.h; }
-        if (r.l < u.l) { u.l = r.l; }
-        u.c = r.c; u.v += r.v || 0; u.x = r.x;
-      } else { out.push({ t: ini, o: r.o, h: r.h, l: r.l, c: r.c, v: r.v || 0, x: r.x }); }
-    }
-    return out;
-  }
-  /* Futuro (contrato vigente): velas diarias; semanal = diarias somadas por semana (segunda a sexta). */
+  /* Futuro (contrato vigente): a brapi so entrega velas diarias. */
   function b3Futuro(id, interval) {
     var s = b3Sym(id);
-    if (interval !== '1d' && interval !== '1w') { return Promise.reject(b3Err('fut')); }
+    if (interval !== '1d') { return Promise.reject(b3Err('fut')); }
     if (!b3Servidor()) { return Promise.reject(b3Err('token')); }
     return b3Srv({ acao: 'futuro', ativo: s.fut }).then(function (j) {
       var rows = (j && j.velas || []).map(function (r) { return { t: r.t, o: +r.o, h: +r.h, l: +r.l, c: +r.c, v: +r.v || 0 }; });
@@ -4476,15 +4465,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       rows.forEach(function (r) { r.x = true; });
       var u = rows[rows.length - 1], a = rows[rows.length - 2];
       b3Last[id] = { last: u.c, change: a ? u.c - a.c : 0, changePct: a ? (u.c / a.c - 1) * 100 : 0, high: u.h, low: u.l, volBase: u.v, volQuote: 0 };
-      return interval === '1w' ? b3Junta(rows, 604800000, 345600000) : rows;
+      return rows;
     });
   }
   function b3Klines(id, interval) {
     if (B3_FUT[id]) { return b3Futuro(id, interval); }
-    var ag = B3_AGG[interval];
-    if (ag) {
-      return b3Klines(id, ag.base).then(function (rows) { return b3Junta(rows, ag.ms, ag.off); });
-    }
     var e = b3Check(id, interval), iv = B3_IV[interval], rgs;
     if (e) { return Promise.reject(e); }
     rgs = (B3_RANGES[iv] || ['5d']).slice();
@@ -4507,10 +4492,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     });
   }
   /* Grafico da B3: a brapi nao tem socket; pergunta de novo a cada 3 min no pregao (30 min fora dele; futuros a
-     cada 30 min) e para enquanto a aba do navegador esta escondida. Tempos montados (3m, 45m, 4h) somam o dia todo. */
+     cada 30 min) e para enquanto a aba do navegador esta escondida. */
   function b3Stream(id, interval, h) {
-    var stopped = false, timer = 0, fails = 0, fut = !!B3_FUT[id], ag = B3_AGG[interval];
-    var iv = B3_IV[ag ? ag.base : interval] || '1d';
+    var stopped = false, timer = 0, fails = 0, fut = !!B3_FUT[id];
+    var iv = B3_IV[interval] || '1d';
+    var RG = { '1d': '5d', '1wk': '1mo', '1mo': '6mo', '3mo': '1y' };
     function status(s) { if (h.onStatus) { h.onStatus(s); } }
     function next(ms) {
       clearTimeout(timer);
@@ -4518,12 +4504,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     function pede() {
       if (fut) { return b3Futuro(id, interval); }
-      var rg = iv === '1d' ? '5d' : (iv === '1wk' ? '1mo' : '1d');
+      var rg = RG[iv] || '1d';
       return b3Get('/quote/' + encodeURIComponent(id) + '?range=' + rg + '&interval=' + iv, true).then(function (j) {
         var q = j && j.results && j.results[0], rows = b3Rows(q), tk = b3Ticker(q), open = b3Open();
         rows.forEach(function (r, i) { r.x = i < rows.length - 1 || !open; });
         if (tk) { b3Last[id] = tk; }
-        return ag ? b3Junta(rows, ag.ms, ag.off) : rows;
+        return rows;
       });
     }
     function poll() {
@@ -4854,6 +4840,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       open: b3Open,
       free: B3_FREE,
       isFut: function (id) { return !!B3_FUT[id]; },
+      /* tempos graficos que a brapi entrega para este ativo (futuros: so o diario) */
+      tfs: function (id) { return B3_FUT[id] ? ['1d'] : Object.keys(B3_IV); },
       futuros: function () { return Object.keys(B3_FUT).map(b3Sym); },
       servidor: function () { return !!b3Servidor(); }
     }
@@ -5247,7 +5235,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         var b0 = rows.length ? toBar(rows[0]) : null, mesmo = !!(b0 && rowsRef && rowsRef.length && tf === tfAtual && b0.time === barTimes[0] && b0.open === abre0);
         abre0 = b0 ? b0.open : null;
         tfAtual = tf;
-        local = tf !== '1d' && tf !== '1w';
+        local = !/^(1d|1w|1mo|3mo)$/.test(tf);
         rowsRef = rows;
         var bars = rows.map(toBar);
         candles.setData(bars);
@@ -6933,13 +6921,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   /* segundos de um tempo grafico ('5m', '1h', '1d', '1w') e o nome curto que aparece na tela */
   function vpTfSecs(t) {
-    var m = /^(\d+)([mhdw])$/.exec(String(t || '')), u;
+    var m = /^(\d+)(mo|[mhdw])$/.exec(String(t || '')), u;
     if (!m) { return 300; }
-    u = { m: 60, h: 3600, d: 86400, w: 604800 }[m[2]];
+    u = { m: 60, h: 3600, d: 86400, w: 604800, mo: 2629800 }[m[2]];
     return parseInt(m[1], 10) * u;
   }
   function vpTfTxt(t) {
-    return t === '1d' ? '1D' : (t === '1w' ? '1S' : String(t));
+    return ({ '1d': '1D', '1w': '1S', '1mo': '1M', '3mo': '3M' })[t] || String(t);
   }
   function vpInt(v, min, max, pad) {
     var n = Math.round(parseFloat(v));
@@ -14513,7 +14501,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     init: init,
     quote: function (label, tf, pct, sym) {
       if (!tab) { return; }
-      $('stSym').textContent = label; $('stTf').textContent = tf === '1d' ? '1D' : tf === '1w' ? '1S' : tf;
+      $('stSym').textContent = label; $('stTf').textContent = ({ '1d': '1D', '1w': '1S', '1mo': '1M', '3mo': '3M' })[tf] || tf;
       var c = $('stChg'); c.textContent = pct == null ? '—' : (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%'; c.setAttribute('data-dir', pct > 0 ? 'up' : pct < 0 ? 'down' : 'flat');
       document.title = (lastPx ? lastPx.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) + ' ' : '') + label + ' | MX360°';
     },
@@ -14529,7 +14517,28 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 (function (global) {
   'use strict';
   var KEY = 'mx360.app.v1';
-  var TFS = ['1m', '3m', '5m', '15m', '30m', '45m', '1h', '4h', '1d', '1w'];
+  /* todos os tempos que existem; cada fonte mostra so os seus (B3 = os da brapi; Binance e outras = PADRAO) */
+  var TFS = ['1m', '2m', '3m', '5m', '15m', '30m', '45m', '1h', '90m', '4h', '1d', '1w', '1mo', '3mo'];
+  var PADRAO = ['1m', '3m', '5m', '15m', '30m', '45m', '1h', '4h', '1d', '1w'];
+  var TFMS = { '1m': 6e4, '2m': 12e4, '3m': 18e4, '5m': 3e5, '15m': 9e5, '30m': 18e5, '45m': 27e5, '1h': 36e5, '90m': 54e5,
+    '4h': 144e5, '1d': 864e5, '1w': 6048e5, '1mo': 26298e5, '3mo': 78894e5 };
+  function tfRot(t) { return ({ '1d': '1D', '1w': '1S', '1mo': '1M', '3mo': '3M' })[t] || t; }
+  function tfsOk() {
+    var S = global.MXData;
+    if (F.isFx(st.sym)) { return ['1d']; }
+    if (S.b3 && S.b3.tfs && S.b3.isB3 && S.b3.isB3(st.sym)) { return S.b3.tfs(st.sym); }
+    return PADRAO;
+  }
+  /* troca para o tempo mais parecido quando o ativo novo nao tem o tempo atual */
+  function ajustaTf() {
+    var ok = tfsOk(), ant = st.tf, mel = ok[0], d = Infinity;
+    if (ok.indexOf(st.tf) < 0) {
+      ok.forEach(function (t) { var x = Math.abs(Math.log(TFMS[t] / (TFMS[st.tf] || 3e5))); if (x < d) { d = x; mel = t; } });
+      st.tf = mel; save();
+      if (global.MXShell && global.MXShell.toast) { global.MXShell.toast('Este ativo não tem o tempo ' + tfRot(ant) + ': abrindo em ' + tfRot(mel) + '.'); }
+    }
+    sync();
+  }
   var st = { sym: 'BTCUSDT', tf: '5m' };
   var api, rows = [], stream = null, market = null, watch = null, ticks = {}, seq = 0;
 
@@ -14665,6 +14674,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     $('bookAsks').innerHTML = $('bookBids').innerHTML = $('tradesList').innerHTML = '';
     put('lgSym', (S.bySymbol(st.sym) || {}).label || st.sym);
     api.setPrecision(prec());
+    ajustaTf();
+    if (global.MXMarca) { try { global.MXMarca(); } catch (e) {} }
     if ((F.isFx(st.sym) || (global.MXFonte && global.MXFonte.tem(st.sym))) && global.MXFluxo && global.MXFluxo.ativo) { global.MXFluxo.ativo(st.sym, ''); }
     if (F.isFx(st.sym)) {
       if (st.tf !== '1d') { st.tf = '1d'; save(); sync(); }
@@ -14689,12 +14700,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       });
       return;
     }
-    /* futuros da B3: a brapi so tem o fechamento diario */
-    if (S.b3 && S.b3.isFut && S.b3.isFut(st.sym) && st.tf !== '1d' && st.tf !== '1w') {
-      st.tf = '1d'; save(); sync();
-      if (global.MXShell && global.MXShell.toast) { global.MXShell.toast('Futuros da B3: só velas diárias (fechamento do pregão).'); }
-    }
-    put('lgTf', st.tf);
+    put('lgTf', tfRot(st.tf));
     S.fetchKlines(st.sym, st.tf, 1000).then(function (r) {
       if (my !== seq) { return; }
       applyRows(r, 'Binance');
@@ -14809,7 +14815,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
   function sync() {
     $('symbol').value = st.sym;
-    Array.prototype.forEach.call($('tf').children, function (b) { b.setAttribute('aria-pressed', String(b.dataset.tf === st.tf)); });
+    var ok = tfsOk();
+    Array.prototype.forEach.call($('tf').children, function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.tf === st.tf));
+      b.style.display = ok.indexOf(b.dataset.tf) < 0 ? 'none' : '';
+    });
   }
 
   function tabs() {
@@ -14831,7 +14841,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     S.symbols.forEach(function (s) { var o = document.createElement('option'); o.value = s.id; o.textContent = s.label; sel.appendChild(o); });
     sel.onchange = function () { st.sym = sel.value; save(); load(); if (global.MXMarca) { global.MXMarca(); } };
     TFS.forEach(function (t) {
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'tool'; b.dataset.tf = t; b.textContent = t === '1d' ? '1D' : t === '1w' ? '1S' : t;
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'tool'; b.dataset.tf = t; b.textContent = tfRot(t);
       b.onclick = function () { st.tf = t; save(); sync(); load(); }; $('tf').appendChild(b);
     });
     api = global.MXChart.create($('chart'));
@@ -14878,8 +14888,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       global.MXMarca = function () {
         var it = S.bySymbol(st.sym) || {};
         var NOMES = { '1m': '1 minuto', '3m': '3 minutos', '5m': '5 minutos', '15m': '15 minutos',
-          '30m': '30 minutos', '45m': '45 minutos', '1h': '1 hora', '4h': '4 horas',
-          '1d': 'Diário', '1w': 'Semanal' };
+          '30m': '30 minutos', '45m': '45 minutos', '1h': '1 hora', '4h': '4 horas', '2m': '2 minutos', '90m': '90 minutos',
+          '1d': 'Diário', '1w': 'Semanal', '1mo': 'Mensal', '3mo': 'Trimestral' };
         var nome = NOMES[st.tf] || st.tf;
         var linhasMarca = [
           { text: 'MX360°', k: 1 },
@@ -16030,7 +16040,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (dif > 0) { cont[dif] = (cont[dif] || 0) + 1; }
     }
     Object.keys(cont).forEach(function (m) { if (cont[m] > melhor) { melhor = cont[m]; qual = +m; } });
-    var tab = { 1: '1m', 2: '2m', 3: '3m', 5: '5m', 10: '10m', 15: '15m', 30: '30m', 45: '45m', 60: '1h', 120: '2h', 240: '4h', 1440: '1d', 10080: '1w' };
+    var tab = { 1: '1m', 2: '2m', 3: '3m', 5: '5m', 10: '10m', 15: '15m', 30: '30m', 45: '45m', 60: '1h', 90: '90m', 120: '2h', 240: '4h', 1440: '1d', 10080: '1w' };
     return tab[qual] || (qual >= 1440 ? '1d' : qual >= 60 ? '1h' : qual + 'm');
   }
 
@@ -20938,7 +20948,7 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
     ui: {
       mx: true, busca: true, tempos: true, tipo: true, ind: true, replay: true, alertas: true, layouts: true, tema: true,
       destacar: true, imagem: true, cheia: true, status: true, perfil: true,
-      'tf-1m': true, 'tf-3m': true, 'tf-5m': true, 'tf-15m': true, 'tf-30m': true, 'tf-45m': true, 'tf-1h': true, 'tf-4h': true, 'tf-1d': true, 'tf-1w': true,
+      'tf-1m': true, 'tf-2m': true, 'tf-90m': true, 'tf-1mo': true, 'tf-3mo': true, 'tf-3m': true, 'tf-5m': true, 'tf-15m': true, 'tf-30m': true, 'tf-45m': true, 'tf-1h': true, 'tf-4h': true, 'tf-1d': true, 'tf-1w': true,
       btnAuto: false, btnLog: false, btnFit: true, btnNow: false, desenho: true, direita: true, abasLayouts: true, carrossel: true
     }
   };
@@ -21180,7 +21190,7 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
         sw('tipo', 'Tipo de gráfico', true) + sw('ind', 'Indicadores', true) + sw('replay', 'Replay de mercado', true) + sw('alertas', 'Alertas de preço', true) +
         sw('layouts', 'Layouts salvos', true) + sw('tema', 'Tema claro/escuro', true) + sw('destacar', 'Destacar o gráfico (outra janela)', true) +
         sw('imagem', 'Salvar imagem', true) + sw('cheia', 'Tela cheia', true) + sw('status', 'Status da conexão', true) + sw('perfil', 'Meu perfil', true) +
-        h4('Tempos gráficos na barra') + [['1m', '1 min'], ['3m', '3 min'], ['5m', '5 min'], ['15m', '15 min'], ['30m', '30 min'], ['45m', '45 min'], ['1h', '1 hora'], ['4h', '4 horas'], ['1d', 'Diário'], ['1w', 'Semanal']]
+        h4('Tempos gráficos na barra') + [['1m', '1 min'], ['2m', '2 min (B3)'], ['3m', '3 min'], ['5m', '5 min'], ['15m', '15 min'], ['30m', '30 min'], ['45m', '45 min'], ['1h', '1 hora'], ['90m', '90 min (B3)'], ['4h', '4 horas'], ['1d', 'Diário'], ['1w', 'Semanal'], ['1mo', 'Mensal (B3)'], ['3mo', 'Trimestral (B3)']]
           .map(function (t) { return sw('tf-' + t[0], t[1], true); }).join('') +
         h4('Botões do gráfico (canto de baixo)') + sw('btnAuto', 'Auto (escala)', true) + sw('btnLog', 'Log (escala logarítmica)', true) +
         sw('btnFit', 'Ajustar', true) + sw('btnNow', 'Agora (último candle)', true) +
@@ -21692,7 +21702,7 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
   function grava(k, v) { try { global.localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function estado() { return global.MXLayouts && global.MXLayouts.estado ? global.MXLayouts.estado() : null; }
   function rotulo(sym) { var d = global.MXData && global.MXData.bySymbol ? global.MXData.bySymbol(sym) : null; return (d && d.label) || sym.replace(/USDT$/, '/USDT'); }
-  function tfTxt(tf) { return tf === '1d' ? '1D' : tf === '1w' ? '1S' : tf; }
+  function tfTxt(tf) { return ({ '1d': '1D', '1w': '1S', '1mo': '1M', '3mo': '3M' })[tf] || tf; }
   function toast(t) { if (global.MXShell && global.MXShell.toast) { global.MXShell.toast(t); } }
 
   /* o ativo precisa existir na lista da plataforma antes de abrir no gráfico */
@@ -21971,8 +21981,8 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
   var H = 36e5, DIA = 864e5;
   /* duração de uma vela em ms para qualquer tempo gráfico ('5m', '45m', '1h', '1d', '1w') */
   function tfMs(tf) {
-    var m = /^(\d+)([mhdw])$/.exec(String(tf || ''));
-    return m ? +m[1] * { m: 6e4, h: 36e5, d: 864e5, w: 6048e5 }[m[2]] : 0;
+    var m = /^(\d+)(mo|[mhdw])$/.exec(String(tf || ''));
+    return m ? +m[1] * { m: 6e4, h: 36e5, d: 864e5, w: 6048e5, mo: 26298e5 }[m[2]] : 0;
   }
   var NOME_TF = { '15m': '15m', '1h': '1h', '4h': '4h', '1d': '1D' };
   /* os três tempos gráficos com estatística: tamanho do histórico e qual é o tempo de cima de cada um */
