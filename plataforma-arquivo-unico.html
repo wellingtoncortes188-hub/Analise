@@ -3986,6 +3986,33 @@ html.mo-aberto{overflow:hidden}
 .ap-chk li small{font-size:9px;font-weight:800;color:var(--gold);text-transform:uppercase;letter-spacing:.05em;margin-left:4px}
 @media (max-width:900px){.ap-grid{grid-template-columns:1fr}.ap-setas{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:640px){.ap-cen b{font-size:20px}.ap-outros div{grid-template-columns:110px 1fr 36px}.mo-dir .mo-apd{display:none}}
+
+/* termômetro do IBOV */
+.mo[data-vista="termo"] .mo-niveis,.mo[data-vista="termo"] .mo-leitura,.mo[data-vista="termo"] .mo-kpis,.mo[data-vista="termo"] .mo-sel-v,.mo[data-vista="termo"] .mo-aviso{display:none}
+.tm{display:flex;flex-direction:column;gap:10px}
+.tm-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-radius:14px;border:1px solid #2a3a5e;background:linear-gradient(120deg,#13203d,#0c1424 60%)}
+.tm-tit{display:flex;flex-direction:column}
+.tm-tit small{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+.tm-tit b{font-size:22px;color:#fff}
+.tm-tit span{font-size:12px;color:var(--muted)}
+.tm-medidor{padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.tm-barra{position:relative;display:flex;height:16px;border-radius:9px;overflow:visible;background:#1a2540}
+.tm-barra s{display:block;height:100%}
+.tm-barra s.v{background:linear-gradient(90deg,#b91c1c,#ef4444);border-radius:9px 0 0 9px}
+.tm-barra s.l{background:#475569}
+.tm-barra s.c{background:linear-gradient(90deg,#22c55e,#15803d);border-radius:0 9px 9px 0;margin-left:auto}
+.tm-barra i{position:absolute;top:-6px;width:4px;height:28px;margin-left:-2px;border-radius:3px;background:#fff;box-shadow:0 0 10px rgba(255,255,255,.6)}
+.tm-leg{display:flex;justify-content:space-between;margin-top:8px;font-size:11.5px;font-weight:700}
+.tm-leg .v{color:#ff8a8a}.tm-leg .l{color:var(--muted)}.tm-leg .c{color:#6ee7a0}
+.tm-cob{margin:0;font-size:12px;color:var(--muted)}
+.tm-tb td{text-align:left}
+.tm-tb td small{font-size:10.5px;color:var(--muted)}
+.tm-tb td small.p{color:var(--pos)}.tm-tb td small.n{color:#ff8a8a}
+.tm-esp{color:var(--muted);font-style:italic}
+.tm-v{display:inline-block;padding:2px 8px;border-radius:6px;font-weight:800;font-size:11.5px;background:#17233d;color:#c9d5ec}
+.tm-v[data-l="alta"]{background:rgba(34,197,94,.14);color:#6ee7a0}.tm-v[data-l="baixa"]{background:rgba(239,68,68,.14);color:#ff8a8a}
+.tm-tb .mo-bt{height:26px;font-size:11px}
+.tm-tb th{text-align:left}
 </style>
 </head>
 <body>
@@ -24035,6 +24062,7 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
     guia: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5"/>',
     alvo: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
     apd: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+    termo: '<path d="M10 4a2 2 0 0 1 4 0v10a4 4 0 1 1-4 0zM12 9v8"/>',
     grafico: '<path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5"/>',
     atual: '<path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/>',
     sair: '<path d="M12 3v8M6.3 7.3a8 8 0 1 0 11.4 0"/>',
@@ -24043,7 +24071,7 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
     banco: '<path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>'
   };
   function ico(n) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICO[n] + '</svg>'; }
-  var VISTAS = [['matriz', 'Matriz GEX'], ['apd', 'Análise APD'], ['strike', 'GEX por strike'], ['perfil', 'Perfil do gama'], ['zonas', 'Leitura automática'], ['intraday', 'Intraday e dias'], ['tabela', 'Tabela de gregas'], ['guia', 'Como ler']];
+  var VISTAS = [['matriz', 'Matriz GEX'], ['apd', 'Análise APD'], ['termo', 'Termômetro do IBOV'], ['strike', 'GEX por strike'], ['perfil', 'Perfil do gama'], ['zonas', 'Leitura automática'], ['intraday', 'Intraday e dias'], ['tabela', 'Tabela de gregas'], ['guia', 'Como ler']];
   function nomeVista(a) { var v = VISTAS.filter(function (x) { return x[0] === a; })[0]; return v ? v[1] : ''; }
   function monta() {
     root = doc.createElement('div');
@@ -24130,6 +24158,13 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
       if (a === 'card-ver') { verNoGrafico(); } else { st.aba = 'strike'; salva(); desenhaPainel(); }
     }
     if (a === 'card-x') { escondeCard(); }
+    if (a === 'termo-atualiza') { rodaTermo(true); desenhaPainel(); }
+    if (a === 'termo-abre') {
+      var at = b.getAttribute('data-at'), sel = q('select[data-k="ativo"]');
+      if (ATIVOS.indexOf(at) < 0 && !sel.querySelector('option[value="' + at + '"]')) { var op = doc.createElement('option'); op.textContent = at; sel.insertBefore(op, sel.lastChild); }
+      sel.value = at; st.aba = 'apd'; salva();
+      sel.dispatchEvent(new global.Event('change', { bubbles: true }));
+    }
     if (a === 'apd-plota' && st.apd) {
       var I = global.MXOpcoesIndicador;
       if (I && I.apd) { I.apd(st.apd, st.escolha === 'todos' ? 'todos' : 'prox'); }
@@ -24353,6 +24388,7 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
     pintaAbas();
     var p = q('.mo-painel'), R = st.R;
     if (st.aba === 'guia') { p.innerHTML = guia(); return; }
+    if (st.aba === 'termo') { p.innerHTML = termoHtml(); if (!termo.res && !termo.rodando) { rodaTermo(false); } return; }
     if (st.aba === 'matriz' && st.MX) { p.innerHTML = matrizHtml(); return; }
     if (st.aba === 'zonas' && R) { p.innerHTML = automatica(R); return; }
     if (st.aba === 'apd' && R) {
@@ -24389,6 +24425,92 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
     if (m === 'cex') { return 'Charm por strike: quanto o delta dos market makers muda a cada dia que passa.'; }
     if (m === 'oi') { return 'Contratos em aberto: calls (verde, direita) e puts (vermelho, esquerda).'; }
     return 'Variação do dia: contratos que entraram (+) ou saíram (−) no último pregão, em calls (verde) e puts (vermelho).';
+  }
+
+  /* ---------- Termômetro do IBOV: análise APD das ações de maior peso, somada pelo peso no índice ---------- */
+  /* pesos da carteira teórica (B3) — Itaú, Petrobras PN e Vale em 15/10/2026; Petrobras ON e Axia na carteira de set/2026.
+     Atualizar a cada revisão do índice (janeiro, maio e setembro). */
+  var PESOS = { data: 'out/2026', lista: [['ITUB4', 9.02], ['PETR4', 8.84], ['VALE3', 8.56], ['PETR3', 4.89], ['AXIA3', 4.85]] };
+  var termo = { res: null, rodando: false, quando: 0, prog: 0 };
+  function rodaTermo(forca) {
+    if (termo.rodando) { return; }
+    if (!forca && termo.res && Date.now() - termo.quando < 15 * 60000) { return; }
+    M = M || global.MXOpcoesMotor;
+    termo.rodando = true; termo.prog = 0;
+    var linhas = [];
+    PESOS.lista.reduce(function (pr, it) {
+      return pr.then(function () {
+        var at = it[0], ln = { ativo: at, peso: it[1] };
+        linhas.push(ln);
+        return pede({ acao: 'vencimentos', ativo: at }).then(function (r) {
+          var v = (r.vencimentos || []).slice(0, 1);
+          if (!v.length) { throw { erro: 'sem opções listadas' }; }
+          return pede({ acao: 'mapa', ativo: at, vencs: v });
+        }).then(function (d) {
+          if (!(d.spot > 0)) { throw { erro: 'sem preço' }; }
+          var R = M.calcula({ spot: d.spot, series: d.series, ref: M.refFech(d) }, { passos: 60 });
+          ln.spot = d.spot; ln.var = d.spotAnterior ? d.spot / d.spotAnterior - 1 : null; ln.venc = d.vencs[0];
+          ln.R = R;
+          ln.apd = global.MXAPD ? global.MXAPD.analisa({ R: R, ativo: at, venc: dataBR(d.vencs[0]), fotos: null }) : null;
+          ln.zona = global.MXOpcoesIndicador ? global.MXOpcoesIndicador.zonas(R).sinal : null;
+        }).catch(function (j) {
+          var m = (j && j.erro) || 'sem dados';
+          ln.erro = /token/i.test(m) ? 'precisa do token Pro da brapi' : m;
+        }).then(function () { termo.prog++; if (st.aba === 'termo' && root && !root.hidden) { desenhaPainel(); } });
+      });
+    }, Promise.resolve()).then(function () {
+      termo.rodando = false; termo.quando = Date.now(); termo.res = somaTermo(linhas);
+      if (st.aba === 'termo') { desenhaPainel(); }
+    });
+  }
+  function somaTermo(linhas) {
+    var ok = linhas.filter(function (l) { return l.apd; }), pesoOk = 0, pesoTot = 0, comp = 0, vend = 0, lat = 0, gPos = 0, naZona = { compra: 0, venda: 0 };
+    linhas.forEach(function (l) { pesoTot += l.peso; });
+    ok.forEach(function (l) {
+      var w = l.peso * Math.max(0.5, l.apd.top.score);
+      pesoOk += l.peso;
+      if (l.apd.top.score < 0.5 || l.apd.top.lado === 'lateral') { lat += l.peso; }
+      else if (l.apd.top.lado === 'alta') { comp += l.peso; } else { vend += l.peso; }
+      if (l.R.totais.gex >= 0) { gPos += l.peso; }
+      if (l.zona && (l.zona.tipo === 'compra' || l.zona.tipo === 'venda')) { naZona[l.zona.tipo] += l.peso; }
+      l.w = w;
+    });
+    var saldo = pesoOk ? (comp - vend) / pesoOk : 0;
+    var vies = !pesoOk ? null : saldo > 0.2 ? 'comprador' : saldo < -0.2 ? 'vendedor' : 'neutro';
+    var forca = Math.abs(saldo) >= 0.6 ? 'forte' : Math.abs(saldo) >= 0.35 ? 'moderado' : 'fraco';
+    return { linhas: linhas, pesoOk: pesoOk, pesoTot: pesoTot, comp: comp, vend: vend, lat: lat, saldo: saldo, vies: vies, forca: forca,
+      regime: pesoOk ? (gPos / pesoOk >= 0.5 ? 'positivo' : 'negativo') : null, gPosPct: pesoOk ? gPos / pesoOk : null, naZona: naZona };
+  }
+  function termoHtml() {
+    var T = termo.res, n = PESOS.lista.length;
+    var h = '<div class="tm"><div class="tm-top"><div class="tm-tit"><small>Termômetro do IBOV · metodologia APD</small><b>' +
+      (T && T.vies ? 'Viés ' + T.vies + ' para o WIN' : termo.rodando ? 'Analisando as ações de maior peso…' : 'Sem dados') + '</b>' +
+      (T && T.vies ? '<span>Força ' + T.forca + ' · regime de gama ' + T.regime + ' em ' + Math.round((T.regime === 'positivo' ? T.gPosPct : 1 - T.gPosPct) * 100) + '% do peso</span>' : '') + '</div>' +
+      '<button type="button" class="mo-bt" data-a="termo-atualiza"' + (termo.rodando ? ' disabled' : '') + '>' + (termo.rodando ? 'Analisando ' + termo.prog + '/' + n + '…' : '⟳ Atualizar') + '</button></div>';
+    if (T && T.pesoOk) {
+      var pc = T.comp / T.pesoOk, pv = T.vend / T.pesoOk, pl = T.lat / T.pesoOk;
+      h += '<div class="tm-medidor"><div class="tm-barra"><s class="v" style="width:' + (pv * 100).toFixed(1) + '%"></s><s class="l" style="width:' + (pl * 100).toFixed(1) + '%"></s><s class="c" style="width:' + (pc * 100).toFixed(1) + '%"></s>' +
+        '<i style="left:' + (50 + T.saldo * 50).toFixed(1) + '%"></i></div>' +
+        '<div class="tm-leg"><span class="v">Vendedor ' + Math.round(pv * 100) + '%</span><span class="l">Lateral/indefinido ' + Math.round(pl * 100) + '%</span><span class="c">Comprador ' + Math.round(pc * 100) + '%</span></div></div>' +
+        '<p class="tm-cob">Analisado: ' + num(T.pesoOk, 1) + '% do Ibovespa (de ' + num(T.pesoTot, 1) + '% somados pelas ações da lista).' +
+        (T.naZona.venda || T.naZona.compra ? ' Agora: ' + num(T.naZona.venda, 1) + '% do índice dentro de zona de venda e ' + num(T.naZona.compra, 1) + '% em zona de compra.' : '') + '</p>';
+    }
+    h += '<div class="mo-tbw"><table class="mo-tb tm-tb"><thead><tr><th>Ação</th><th>Peso</th><th>Preço</th><th>Regime</th><th>Cenário APD</th><th>Viés</th><th>Agora</th><th></th></tr></thead><tbody>' +
+      PESOS.lista.map(function (it) {
+        var l = T ? T.linhas.filter(function (x) { return x.ativo === it[0]; })[0] : null;
+        if (!l || (!l.apd && !l.erro)) { return '<tr><td><b>' + it[0] + '</b></td><td>' + num(it[1], 2) + '%</td><td colspan="6" class="tm-esp">' + (termo.rodando ? 'analisando…' : '—') + '</td></tr>'; }
+        if (l.erro) { return '<tr><td><b>' + it[0] + '</b></td><td>' + num(it[1], 2) + '%</td><td colspan="6" class="tm-esp">' + esc(l.erro) + '</td></tr>'; }
+        var a = l.apd, lado = a.top.score < 0.5 ? 'lateral' : a.top.lado;
+        return '<tr><td><b>' + it[0] + '</b></td><td>' + num(it[1], 2) + '%</td><td>' + num(l.spot) + (l.var != null ? ' <small class="' + (l.var >= 0 ? 'p' : 'n') + '">' + pct(l.var, 2) + '</small>' : '') + '</td>' +
+          '<td class="' + (l.R.totais.gex >= 0 ? 'p' : 'n') + '">Gama ' + (l.R.totais.gex >= 0 ? '+' : '−') + '</td>' +
+          '<td>' + esc(a.top.nome) + ' <small>' + a.top.acertos + '/' + a.top.validos + '</small></td>' +
+          '<td><span class="tm-v" data-l="' + lado + '">' + (lado === 'alta' ? 'Comprador' : lado === 'baixa' ? 'Vendedor' : 'Lateral') + ' · ' + a.forca + '</span></td>' +
+          '<td>' + (l.zona ? esc(l.zona.curto) : '—') + '</td>' +
+          '<td><button type="button" class="mo-bt" data-a="termo-abre" data-at="' + it[0] + '">Abrir</button></td></tr>';
+      }).join('') + '</tbody></table></div>' +
+      '<p class="mo-leg">Cada ação é analisada no vencimento mais próximo pela metodologia APD. O viés do índice soma os vieses pelo peso de cada ação no Ibovespa (pesos de ' + PESOS.data + '). ' +
+      'É um termômetro: os outros papéis do índice, o fluxo estrangeiro, o dólar e os juros também mexem no WIN. Confirme com o seu operacional.</p></div>';
+    return h;
   }
 
   /* ---------- matriz de vencimentos (acumulado × isolado) ---------- */
