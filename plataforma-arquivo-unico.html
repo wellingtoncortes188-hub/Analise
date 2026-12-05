@@ -4019,6 +4019,15 @@ html.mo-aberto{overflow:hidden}
 .mo-mx tbody tr.fraca:hover td:not(.sx){opacity:.75}
 .mo-mx tbody tr.fraca td.sx b{opacity:.6}
 .mo-mx .mx-fr{display:block;font-style:normal;font-size:9px;letter-spacing:.02em;color:#c9a227;opacity:.85;margin-top:2px;white-space:nowrap}
+/* filtro de vencimentos por mês */
+.mo-meses{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px;margin-bottom:6px}
+.mo-meses::-webkit-scrollbar{display:none}
+.mo-meses>span{font-size:11px;color:var(--muted);white-space:nowrap;margin-right:2px}
+.mo-meses button{flex:none;font:inherit;font-size:12px;font-weight:600;color:var(--muted);background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.09);border-radius:999px;padding:5px 11px;cursor:pointer;white-space:nowrap;text-transform:capitalize;transition:background .12s,color .12s,border-color .12s}
+.mo-meses button small{font-size:10px;opacity:.65;margin-left:2px}
+.mo-meses button:hover{color:var(--ink,#e8eefc);border-color:rgba(255,255,255,.2)}
+.mo-meses button.on{color:#1a1405;background:#e9b949;border-color:#e9b949}
+.mo-meses button.on small{opacity:.8}
 </style>
 </head>
 <body>
@@ -24110,7 +24119,7 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
     ['oi', 'Contratos em aberto'], ['doi', 'Variação do dia']
   ];
   var LS = 'mx360.opcoes.v1';
-  var st = { ativo: 'PETR4', escolha: 'todos', vencs: [], todas: null, dados: null, R: null, MX: null, sel: null, aba: 'matriz', met: 'gex', faixa: 0.12, tab: 'strike',
+  var st = { ativo: 'PETR4', mes: '', escolha: 'todos', vencs: [], todas: null, dados: null, R: null, MX: null, sel: null, aba: 'matriz', met: 'gex', faixa: 0.12, tab: 'strike',
     fotosMet: 'precos', dias: 1, fotos: null, carregando: false, erro: '', spotHora: null, linhas: [] };
   var root = null, fioSpot = 0, fioMapa = 0;
   try { var sv = JSON.parse(localStorage.getItem(LS) || '{}'); ['ativo', 'met', 'faixa', 'aba', 'tab', 'fotosMet'].forEach(function (k) { if (sv[k] != null) { st[k] = sv[k]; } }); } catch (e) {}
@@ -24260,6 +24269,7 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
     var a = b.getAttribute('data-a');
     if (a === 'fecha') { fecha(); }
     if (a === 'atualiza') { carregaMapa(true); }
+    if (a === 'mes') { escolheMes(b.getAttribute('data-m') || ''); }
     if (a === 'indicador') { alternaIndicador(); }
     if (a === 'ver') { verNoGrafico(); }
     if (a === 'card-ver' || a === 'card-strikes') {
@@ -24303,6 +24313,7 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
     st.carregando = true; status();
     pede({ acao: 'vencimentos', ativo: st.ativo }).then(function (r) {
       st.vencs = (r.vencimentos || []).filter(function (v) { return Date.parse(v + 'T20:00:00Z') > Date.now(); });
+      if (st.mes && !st.vencs.some(function (v) { return v.slice(0, 7) === st.mes; })) { st.mes = ''; }
       st.todas = null;
       var s = q('select[data-k="venc"]');
       s.innerHTML = '<option value="prox">Mais próximo' + (st.vencs[0] ? ' (' + dataBR(st.vencs[0]) + ')' : '') + '</option>' +
@@ -24319,8 +24330,26 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
   }
   /* carrega os próximos 8 vencimentos (matriz) em lotes de até 6; os outros painéis usam o vencimento escolhido */
   var N_MATRIZ = 8;
+  /* filtro por mês: carrega todos os vencimentos até o fim do mês escolhido (o Cumulativo precisa dos anteriores) */
+  function alvoMatriz() {
+    var a = st.mes ? st.vencs.filter(function (v) { return v.slice(0, 7) <= st.mes; }) : st.vencs.slice(0, N_MATRIZ);
+    st.vencs.slice(0, 4).forEach(function (v) { if (a.indexOf(v) < 0) { a.push(v); } });
+    return a.sort();
+  }
+  function mesesDisp() {
+    var lim = new Date(); lim.setUTCMonth(lim.getUTCMonth() + 12);
+    var fim = lim.toISOString().slice(0, 7), m = {};
+    st.vencs.forEach(function (v) { var k = v.slice(0, 7); if (k <= fim) { m[k] = (m[k] || 0) + 1; } });
+    return Object.keys(m).sort().map(function (k) { return { m: k, n: m[k] }; });
+  }
+  function escolheMes(m) {
+    st.mes = m; salva();
+    var precisa = alvoMatriz();
+    if (st.todas && precisa.every(function (x) { return st.todas.vencs.indexOf(x) >= 0; })) { recalcula(); }
+    else { carregaMapa(false); }
+  }
   function carregaMapa(forca) {
-    var alvo = st.vencs.slice(0, N_MATRIZ);
+    var alvo = alvoMatriz();
     if (/^\d{4}-/.test(st.escolha) && alvo.indexOf(st.escolha) < 0) { alvo.push(st.escolha); }
     if (!alvo.length) { if (!st.vencs.length) { carregaVencs(); } return; }
     st.carregando = true; st.erro = ''; status();
@@ -24349,7 +24378,7 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
       if (ativo !== st.ativo) { return; }
       var f = (r.fotos || []).filter(function (x) { return x.iv_atm > 0; }), dias = {};
       f.forEach(function (x) { dias[String(x.ts).slice(0, 10)] = 1; });
-      var cur = st.MX && st.MX.linhas[0] ? st.MX.linhas[0].iv : null;
+      var cur = st.MX && st.MX.primeira ? st.MX.primeira.iv : null;
       if (Object.keys(dias).length < 5 || !cur) { st.ivr = null; return; }
       var lo = cur, hi = cur; f.forEach(function (x) { lo = Math.min(lo, x.iv_atm); hi = Math.max(hi, x.iv_atm); });
       st.ivr = hi > lo ? (cur - lo) / (hi - lo) * 100 : 50;
@@ -24414,7 +24443,7 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
     s.innerHTML = '<i></i>Ao vivo';
     q('[data-h="fech"]').textContent = d.dataFechamento ? dataLonga(d.dataFechamento) : dataBR(d.oiData);
     q('.mo-tk-logo').textContent = st.ativo.slice(0, 2);
-    var ivx = st.MX && st.MX.linhas[0] ? st.MX.linhas[0].iv : (st.R ? st.R.ivAtm : null);
+    var ivx = st.MX && st.MX.primeira ? st.MX.primeira.iv : (st.R ? st.R.ivAtm : null);
     q('.mo-tk-iv').innerHTML = '<b>IVR ' + (st.ivr != null ? Math.round(st.ivr) : '—') + '</b><small>IVx ' + (ivx ? num(ivx * 100, 1) : '—') + '</small>';
     relogios();
     s.setAttribute('data-k', 'v');
@@ -24663,34 +24692,42 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
     M = M || global.MXOpcoesMotor;
     var S = st.dados.spot, vs = T.vencs.slice().sort(), oiTot = 0, ivs = [], ref = M.refFech(T), pond = { iv: 0, ivW: 0, sk: 0, skW: 0 };
     T.series.forEach(function (x) { oiTot += x.oi || 0; });
-    var linhas = vs.map(function (v) {
+    var todas = vs.map(function (v) {
       var iso = T.series.filter(function (x) { return x.venc === v; }), cum = T.series.filter(function (x) { return x.venc <= v; });
       if (!iso.length) { return null; }
       var Ri = M.calcula({ spot: S, series: iso, ref: ref }, { passos: 40 }), Rc = M.calcula({ spot: S, series: cum, ref: ref }, { passos: 40 });
       var oi = 0; iso.forEach(function (x) { oi += x.oi || 0; });
       var mov = Ri.movimento > 0 ? Ri.movimento : null;
-      if (Ri.ivAtm > 0) { ivs.push(Ri.ivAtm); }
       var sk = skewDe(Ri);
-      /* IVX e assimetria do topo: media ponderada pelo OI (vencimento sem contrato quase nao pesa) */
-      if (oi > 0 && Ri.ivAtm > 0) { pond.iv += Ri.ivAtm * oi; pond.ivW += oi; }
-      if (oi > 0 && sk != null) { pond.sk += sk * oi; pond.skW += oi; }
       var nc = niveisDe(Rc);
       return {
         v: v, dte: Math.round(diasAte(v)), iv: Ri.ivAtm, mov: mov, skew: sk, d20: delta20(Ri),
-        fraca: oiTot > 0 && oi / oiTot < 0.01,
+        fraca: oiTot > 0 && oi / oiTot < 0.01, oi: oi,
         c: { gex: Rc.totais.gex, dGex: Rc.totais.dGex, dex: Rc.totais.dex, dDex: Rc.totais.dDex, regime: Rc.regime, pi: nc.pi, hvl: nc.hvl, c1: nc.c1 },
         i: { oiPct: oiTot ? oi / oiTot : null, gex: Ri.totais.gex, dGex: Ri.totais.dGex, dex: Ri.totais.dex, dDex: Ri.totais.dDex, regime: Ri.regime }
       };
     }).filter(Boolean);
+    /* linhas mostradas: as do mes escolhido, ou os proximos 8 */
+    var linhas = st.mes ? todas.filter(function (l) { return l.v.slice(0, 7) === st.mes; }) : todas.slice(0, N_MATRIZ);
+    if (!linhas.length) { linhas = todas.slice(0, N_MATRIZ); }
+    /* OI% e "pouca liquidez" relativos as linhas mostradas */
+    var oiVis = 0; linhas.forEach(function (l) { oiVis += l.oi || 0; });
+    linhas.forEach(function (l) { l.i.oiPct = oiVis ? l.oi / oiVis : null; l.fraca = oiVis > 0 && l.oi / oiVis < 0.01; });
+    /* IVX e assimetria do topo: media ponderada pelo OI das linhas mostradas (vencimento sem contrato quase nao pesa) */
+    linhas.forEach(function (l) {
+      if (l.iv > 0) { ivs.push(l.iv); }
+      if (l.oi > 0 && l.iv > 0) { pond.iv += l.iv * l.oi; pond.ivW += l.oi; }
+      if (l.oi > 0 && l.skew != null) { pond.sk += l.skew * l.oi; pond.skW += l.oi; }
+    });
     var mx = {};
     ['c.gex', 'c.dGex', 'c.dex', 'c.dDex', 'i.gex', 'i.dGex', 'i.dex', 'i.dDex', 'i.oiPct'].forEach(function (k) {
       var p = k.split('.'), m = 0; linhas.forEach(function (l) { m = Math.max(m, Math.abs(l[p[0]][p[1]] || 0)); }); mx[k] = m || 1;
     });
-    var mens = linhas.map(function (l) { return l.v; }).filter(function (v) { var d = new Date(v + 'T12:00:00Z'); return d.getUTCDay() === 5 && Math.ceil(d.getUTCDate() / 7) === 3; });
+    var mens = todas.map(function (l) { return l.v; }).filter(function (v) { var d = new Date(v + 'T12:00:00Z'); return d.getUTCDay() === 5 && Math.ceil(d.getUTCDate() / 7) === 3; });
     linhas.forEach(function (l) { l.tag = tagVenc(l.v, mens); });
     var princ = null;
     linhas.forEach(function (l) { if (l.i.oiPct != null && (!princ || l.i.oiPct > princ.i.oiPct)) { princ = l; } });
-    return { spot: S, linhas: linhas, max: mx, principal: princ,
+    return { spot: S, linhas: linhas, primeira: todas[0], max: mx, principal: princ,
       ivMedia: pond.ivW ? pond.iv / pond.ivW : (ivs.length ? ivs.reduce(function (a, b) { return a + b; }, 0) / ivs.length : null),
       skewPond: pond.skW ? pond.sk / pond.skW : null };
   }
@@ -24702,7 +24739,13 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
   function lvl(v, cls) { return '<td class="mx-l ' + cls + '"><span>' + (v ? num(v) : '—') + '</span></td>'; }
   function matrizHtml() {
     var X = st.MX, S = X.spot;
-    var h = '<p class="mo-mx-dica">Toque numa linha para ver os níveis · Cumulativo = este vencimento e todos os anteriores</p>' +
+    var MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+    var h = '<div class="mo-meses" role="tablist" aria-label="Filtrar vencimentos por mês"><span>Vencimentos:</span>' +
+      '<button type="button" data-a="mes" data-m=""' + (!st.mes ? ' class="on"' : '') + '>Próximos ' + N_MATRIZ + '</button>' +
+      mesesDisp().map(function (o) {
+        return '<button type="button" data-a="mes" data-m="' + o.m + '"' + (st.mes === o.m ? ' class="on"' : '') + '>' + MES[+o.m.slice(5, 7) - 1] + '/' + o.m.slice(2, 4) + ' <small>' + o.n + '</small></button>';
+      }).join('') + '</div>' +
+      '<p class="mo-mx-dica">Toque numa linha para ver os níveis · Cumulativo = este vencimento e todos os anteriores</p>' +
       '<div class="mo-mx-w"><table class="mo-mx"><thead><tr class="g">' +
       '<th rowspan="2" class="sx">Termo<br><button type="button" class="mx-at" data-a="atualiza" title="Atualizar">⟳</button></th><th colspan="4" class="g-iv"><span>〽 IVX e assimetria</span></th><th colspan="8" class="g-cum"><span>Σ Cumulativo</span></th><th colspan="6" class="g-iso"><span>◎ Independente</span></th></tr><tr>' +
       '<th title="Volatilidade implícita no dinheiro">IVX</th><th title="Break-even move: movimento esperado até o vencimento (1 desvio)">BEM ⚙</th><th title="Strikes em que a put tem delta −0,20 e a call delta +0,20">Δ20 ⚙</th><th title="IV call 5% acima ÷ IV put 5% abaixo − 1">Assimetria<br>C/P</th>' +
