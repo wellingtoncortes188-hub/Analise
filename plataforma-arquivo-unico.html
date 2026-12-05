@@ -4028,6 +4028,9 @@ html.mo-aberto{overflow:hidden}
 .mo-meses button:hover{color:var(--ink,#e8eefc);border-color:rgba(255,255,255,.2)}
 .mo-meses button.on{color:#1a1405;background:#e9b949;border-color:#e9b949}
 .mo-meses button.on small{opacity:.8}
+/* Opções US: sem termômetro do IBOV e sem indicador/gráfico do terminal (os ativos dos EUA não abrem no gráfico da B3) */
+.mo[data-merc="us"] [data-aba="termo"],.mo[data-merc="us"] [data-a="indicador"],.mo[data-merc="us"] [data-a="ver"],.mo[data-merc="us"] .mo-ver,.mo[data-merc="us"] [data-a="card-ver"],.mo[data-merc="us"] [data-a="apd-plota"]{display:none!important}
+.mo[data-merc="us"] .mo-tk-logo{background:linear-gradient(135deg,#3b6fd8,#1d3f8f)}
 </style>
 </head>
 <body>
@@ -23942,9 +23945,10 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
     return (lo + hi) / 2;
   }
 
-  /* tempo até o vencimento em anos (dias corridos / 365), vencimento às 17h de Brasília (20h UTC) */
-  function anos(venc, agoraMs) {
-    var fim = Date.parse(venc + 'T20:00:00Z');
+  /* tempo até o vencimento em anos (dias corridos / 365), vencimento às 17h de Brasília (20h UTC);
+     nos EUA a série traz fimH = 21 (16h de Nova York) */
+  function anos(venc, agoraMs, fimH) {
+    var fim = Date.parse(venc + 'T' + (fimH > 9 ? fimH : '20') + ':00:00Z');
     return Math.max(0, (fim - (agoraMs || Date.now())) / (365 * 864e5));
   }
 
@@ -23984,7 +23988,7 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
     if (!tF) { return { series: series, fwd: fwd }; }
     series.forEach(function (s) { (porV[s.venc] = porV[s.venc] || []).push(s); });
     Object.keys(porV).forEach(function (v) {
-      var lista = porV[v], T = anos(v, tF), r = 0.1375, par = {};
+      var lista = porV[v], T = anos(v, tF, lista[0].fimH), r = 0.1375, par = {};
       lista.forEach(function (s) { if (s.r != null) { r = s.r; } if (s.fech > 0) { (par[s.k] = par[s.k] || {})[s.tipo] = s.fech; } });
       var ref0 = sF || 0, ks = Object.keys(par).map(Number).filter(function (k) { return par[k].c > 0 && par[k].p > 0; });
       if (!ref0) { ks.forEach(function (k) { ref0 += k; }); ref0 = ks.length ? ref0 / ks.length : 0; }
@@ -24006,6 +24010,8 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
   }
   /* referência do fechamento usada no forward: data das opções (17h de Brasília) e preço do ativo nesse fechamento */
   function refFech(d) {
+    /* EUA: a cadeia é um retrato do momento (preços e IV de agora), não do fechamento */
+    if (d && d.refT > 0) { return { t: d.refT, S: d.spot }; }
     var dt = d && (d.dataFechamento || d.oiData);
     if (!dt || !/^\d{4}-\d{2}-\d{2}/.test(String(dt))) { return null; }
     dt = String(dt).slice(0, 10);
@@ -24028,7 +24034,7 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
     var strikes = {};
     dados.series.forEach(function (s) {
       if (!(s.k > 0) || !(s.oi > 0 || s.doi)) { return; }
-      var T = anos(s.venc, agora);
+      var T = anos(s.venc, agora, s.fimH);
       if (T <= 0) { return; }
       var v = s.iv > 0.01 && s.iv < 5 ? s.iv : smile[s.venc](s.k), L = s.mult || 1;   /* na B3 o contrato em aberto já vem em quantidade de opções (1 opção = 1 ação / 1 ponto) */
       var g = gregas(s.tipo, S, s.k, T, s.r == null ? 0.1375 : s.r, s.q || 0, v);
@@ -24086,7 +24092,7 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
 
     /* movimento esperado até o vencimento mais próximo: preço × IV no dinheiro × raiz(T) */
     var prox = Object.keys(porVenc).sort()[0], mov = null;
-    if (prox) { var Tp = anos(prox, agora); mov = S * smile[prox](S) * Math.sqrt(Tp); }
+    if (prox) { var Tp = anos(prox, agora, (porVenc[prox][0] || {}).fimH); mov = S * smile[prox](S) * Math.sqrt(Tp); }
 
     return {
       spot: S, totais: tot, porStrike: porStrike, linhas: linhas, perfil: perfil,
@@ -24113,17 +24119,28 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
 (function (global) {
   'use strict';
   var doc = global.document, M = null;
-  var ATIVOS = ['PETR4', 'VALE3', 'BOVA11', 'IBOV', 'ITUB4', 'BBAS3', 'BBDC4', 'B3SA3', 'ABEV3', 'WEGE3'];
+  /* dois mercados com a mesma tela: B3 (brapi, função "opcoes") e EUA (Massive, função "opcoes-us") */
+  var MERCADOS = {
+    b3: { nome: 'Opções B3', fn: 'opcoes', fim: 'T20:00:00Z', tz: 'America/Sao_Paulo', rel: 'B3', relT: 'Horário da B3 (Brasília)', moeda: 'R$', padrao: 'PETR4',
+      ativos: ['PETR4', 'VALE3', 'BOVA11', 'IBOV', 'ITUB4', 'BBAS3', 'BBDC4', 'B3SA3', 'ABEV3', 'WEGE3'],
+      outro: 'Código do ativo com opções na B3 (ex.: PETR4, BOVA11, IBOV):', valida: /^[A-Z0-9]{4,8}$/ },
+    us: { nome: 'Opções US', fn: 'opcoes-us', fim: 'T21:00:00Z', tz: 'America/New_York', rel: 'NY', relT: 'Horário de Nova York (pregão americano)', moeda: 'US$', padrao: 'SPY',
+      ativos: ['SPY', 'QQQ', 'SPX', 'NDX', 'IWM', 'DIA', 'NVDA', 'AAPL', 'MSFT', 'TSLA', 'META', 'AMZN'],
+      outro: 'Código do ativo com opções nos EUA (ex.: SPY, QQQ, NVDA, SPX):', valida: /^[A-Z]{1,6}(\.[A-Z])?$/ }
+  };
+  var ATIVOS = MERCADOS.b3.ativos;
+  function MC() { return MERCADOS[st.mercado] || MERCADOS.b3; }
+  function fimZ() { return MC().fim; }
   var METRICAS = [
     ['gex', 'GEX líquido'], ['gexcp', 'GEX calls × puts'], ['dex', 'DEX'], ['vex', 'Vanna'], ['cex', 'Charm'],
     ['oi', 'Contratos em aberto'], ['doi', 'Variação do dia']
   ];
   var LS = 'mx360.opcoes.v1';
-  var st = { ativo: 'PETR4', mes: '', escolha: 'todos', vencs: [], todas: null, dados: null, R: null, MX: null, sel: null, aba: 'matriz', met: 'gex', faixa: 0.12, tab: 'strike',
+  var st = { mercado: 'b3', ativoB3: 'PETR4', ativoUS: 'SPY', ativo: 'PETR4', mes: '', escolha: 'todos', vencs: [], todas: null, dados: null, R: null, MX: null, sel: null, aba: 'matriz', met: 'gex', faixa: 0.12, tab: 'strike',
     fotosMet: 'precos', dias: 1, fotos: null, carregando: false, erro: '', spotHora: null, linhas: [] };
   var root = null, fioSpot = 0, fioMapa = 0;
-  try { var sv = JSON.parse(localStorage.getItem(LS) || '{}'); ['ativo', 'met', 'faixa', 'aba', 'tab', 'fotosMet'].forEach(function (k) { if (sv[k] != null) { st[k] = sv[k]; } }); } catch (e) {}
-  function salva() { try { localStorage.setItem(LS, JSON.stringify({ ativo: st.ativo, met: st.met, faixa: st.faixa, aba: st.aba, tab: st.tab, fotosMet: st.fotosMet })); } catch (e) {} }
+  try { var sv = JSON.parse(localStorage.getItem(LS) || '{}'); ['ativo', 'ativoB3', 'ativoUS', 'met', 'faixa', 'aba', 'tab', 'fotosMet'].forEach(function (k) { if (sv[k] != null) { st[k] = sv[k]; } }); } catch (e) {}
+  function salva() { if (st.mercado === 'us') { st.ativoUS = st.ativo; } else { st.ativoB3 = st.ativo; } try { localStorage.setItem(LS, JSON.stringify({ ativo: st.ativoB3, ativoB3: st.ativoB3, ativoUS: st.ativoUS, met: st.met, faixa: st.faixa, aba: st.aba, tab: st.tab, fotosMet: st.fotosMet })); } catch (e) {} }
 
   /* ---------- formatos ---------- */
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -24159,10 +24176,10 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
 
   /* ---------- servidor ---------- */
   function sb() { return global.MXServidor && global.MXServidor.ok ? global.MXServidor.sb : null; }
-  function pede(corpo) {
+  function pede(corpo, fn) {
     var c = sb();
     if (!c) { return Promise.reject({ erro: 'Sem conexão com o servidor. Entre na plataforma com a sua conta.' }); }
-    return c.functions.invoke('opcoes', { body: corpo }).then(function (r) {
+    return c.functions.invoke(fn || MC().fn, { body: corpo }).then(function (r) {
       if (r.error) {
         var ctx = r.error.context;
         return (ctx && ctx.json ? ctx.json() : Promise.resolve({})).then(function (j) { throw j && j.erro ? j : { erro: r.error.message }; }, function () { throw { erro: r.error.message }; });
@@ -24211,7 +24228,7 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
       '<div class="mo-main">' +
       '<header class="mo-topo">' +
       '<div class="mo-relog">' +
-      '<div class="mo-rl1"><span title="Horário da B3 (Brasília)">' + ico('relogio') + '<b data-h="b3"></b><small>(B3)</small></span>' +
+      '<div class="mo-rl1"><span class="mo-rl-m" title="Horário da B3 (Brasília)">' + ico('relogio') + '<b data-h="b3"></b><small data-h="mlbl">(B3)</small></span>' +
       '<span title="Horário deste aparelho">' + ico('globo') + '<b data-h="loc"></b><small data-h="tz"></small></span>' +
       '<span title="Última atualização do preço">' + ico('atual') + '<b data-h="upd">—</b></span></div>' +
       '<div class="mo-rl2">' + ico('banco') + '<div><small>Dados das opções salvos</small><b data-h="fech">—</b></div><span class="mo-st" role="status"></span></div>' +
@@ -24226,7 +24243,7 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
       '</div>' +
       '</header>' +
       '<div class="mo-corpo">' +
-      '<div class="mo-migalha"><span><a data-aba="matriz">MX Opções</a> / ' + ico('matriz') + '<b class="mo-mg-nome">Matriz GEX</b></span>' +
+      '<div class="mo-migalha"><span><a data-aba="matriz" class="mo-mg-merc">Opções B3</a> / ' + ico('matriz') + '<b class="mo-mg-nome">Matriz GEX</b></span>' +
       '<em class="mo-mg-sub">Matriz de exposição gama com múltiplos vencimentos</em>' +
       '<label class="mo-sel mo-sel-v"><span>Vencimento</span><select data-k="venc"><option value="prox">Mais próximo</option></select></label></div>' +
       '<p class="mo-aviso" hidden></p>' +
@@ -24247,11 +24264,11 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
   function relogios() {
     if (!root || root.hidden) { return; }
     var agora = new Date(), f = function (d, tz) { try { return d.toLocaleTimeString('pt-BR', tz ? { timeZone: tz } : {}); } catch (e) { return d.toLocaleTimeString('pt-BR'); } };
-    q('[data-h="b3"]').textContent = f(agora, 'America/Sao_Paulo');
+    q('[data-h="b3"]').textContent = f(agora, MC().tz);
     q('[data-h="loc"]').textContent = f(agora);
     var off = -agora.getTimezoneOffset() / 60;
     q('[data-h="tz"]').textContent = '(GMT' + (off >= 0 ? '+' : '') + off + ')';
-    q('[data-h="upd"]').textContent = st.spotHora ? f(new Date(st.spotHora), 'America/Sao_Paulo') : '—';
+    q('[data-h="upd"]').textContent = st.spotHora ? f(new Date(st.spotHora), MC().tz) : '—';
   }
   function q(s) { return root.querySelector(s); }
 
@@ -24297,9 +24314,9 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
     if (k === 'ativo') {
       var v = e.target.value;
       if (v === '*') {
-        v = (global.prompt('Código do ativo com opções na B3 (ex.: PETR4, BOVA11, IBOV):', st.ativo) || '').toUpperCase().trim();
-        if (!/^[A-Z0-9]{4,8}$/.test(v)) { e.target.value = st.ativo; return; }
-        if (ATIVOS.indexOf(v) < 0) { var op = doc.createElement('option'); op.textContent = v; e.target.insertBefore(op, e.target.lastChild); }
+        v = (global.prompt(MC().outro, st.ativo) || '').toUpperCase().trim();
+        if (!MC().valida.test(v)) { e.target.value = st.ativo; return; }
+        if (MC().ativos.indexOf(v) < 0) { var op = doc.createElement('option'); op.textContent = v; e.target.insertBefore(op, e.target.lastChild); }
         e.target.value = v;
       }
       st.ativo = v; st.escolha = 'todos'; st.vencs = []; st.fotos = null; st.ivr = null; st.hist = null; salva();
@@ -24312,7 +24329,7 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
   function carregaVencs() {
     st.carregando = true; status();
     pede({ acao: 'vencimentos', ativo: st.ativo }).then(function (r) {
-      st.vencs = (r.vencimentos || []).filter(function (v) { return Date.parse(v + 'T20:00:00Z') > Date.now(); });
+      st.vencs = (r.vencimentos || []).filter(function (v) { return Date.parse(v + fimZ()) > Date.now(); });
       if (st.mes && !st.vencs.some(function (v) { return v.slice(0, 7) === st.mes; })) { st.mes = ''; }
       st.todas = null;
       var s = q('select[data-k="venc"]');
@@ -24440,8 +24457,9 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
     if (st.erro) { s.textContent = 'Sem dados'; s.setAttribute('data-k', 'e'); return; }
     if (!d) { s.textContent = ''; return; }
     var h = st.spotHora ? new Date(st.spotHora).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
-    s.innerHTML = '<i></i>Ao vivo';
-    q('[data-h="fech"]').textContent = d.dataFechamento ? dataLonga(d.dataFechamento) : dataBR(d.oiData);
+    s.innerHTML = '<i></i>' + (d.mercado === 'us' && d.atraso ? 'Atraso 15 min' : 'Ao vivo');
+    /* EUA: a cadeia é um retrato de agora (contratos em aberto do fechamento anterior) */
+    q('[data-h="fech"]').textContent = d.mercado === 'us' && d.refT ? 'cadeia de ' + new Date(d.refT).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: MC().tz }) + ' (NY)' : (d.dataFechamento ? dataLonga(d.dataFechamento) : dataBR(d.oiData));
     q('.mo-tk-logo').textContent = st.ativo.slice(0, 2);
     var ivx = st.MX && st.MX.primeira ? st.MX.primeira.iv : (st.R ? st.R.ivAtm : null);
     q('.mo-tk-iv').innerHTML = '<b>IVR ' + (st.ivr != null ? Math.round(st.ivr) : '—') + '</b><small>IVx ' + (ivx ? num(ivx * 100, 1) : '—') + '</small>';
@@ -24476,8 +24494,8 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
       kpi('IVR', st.ivr != null ? String(Math.round(st.ivr)) : '—', st.ivr != null ? 'posição da IV na faixa guardada' : 'histórico em formação', 'IV Rank: onde a IV de hoje está entre a menor e a maior IV guardadas pelo servidor (0 = mínima, 100 = máxima).', 'cy', '▥') +
       kpi('IVX médio', ivMed != null ? num(ivMed * 100, 1) : '—', pr && pr.iv ? 'venc. principal ' + dataBR(pr.v) + ': ' + num(pr.iv * 100, 1) : '', 'Volatilidade implícita no dinheiro, média dos vencimentos ponderada pelos contratos em aberto (o vencimento com mais OI pesa mais).', 'or', '⟋') +
       kpi('Assimetria C/P', skP != null ? (skP >= 0 ? '+' : '') + pct(skP, 0) : '—', pr && pr.skew != null ? 'venc. principal ' + dataBR(pr.v) + ': ' + (pr.skew >= 0 ? '+' : '') + pct(pr.skew, 0) : 'ponderada pelo OI', 'IV da call 5% acima ÷ IV da put 5% abaixo − 1, média ponderada pelos contratos em aberto. Negativo: o mercado paga mais por proteção.', skP != null && skP < 0 ? 'neg' : 'pos', '⇄') +
-      kpi('GEX total', ult ? cpt(ult.c.gex) : cpt(t.gex), ult ? '<span class="n">Δ: ' + cpt(ult.c.dGex) + '</span>' : '', 'GEX somado dos vencimentos da matriz: R$ que os market makers compram/vendem a cada 1% de movimento.', (ult ? ult.c.gex : t.gex) >= 0 ? 'pos' : 'neg', 'Γ') +
-      kpi('DEX total', ult ? cpt(ult.c.dex) : cpt(t.dex), ult ? '<span class="n">Δ: ' + cpt(ult.c.dDex) + '</span>' : '', 'Delta somado das opções em aberto dos vencimentos da matriz, em R$.', (ult ? ult.c.dex : t.dex) >= 0 ? 'pos' : 'neg', 'Δ');
+      kpi('GEX total', ult ? cpt(ult.c.gex) : cpt(t.gex), ult ? '<span class="n">Δ: ' + cpt(ult.c.dGex) + '</span>' : '', 'GEX somado dos vencimentos da matriz: ' + MC().moeda + ' que os market makers compram/vendem a cada 1% de movimento.', (ult ? ult.c.gex : t.gex) >= 0 ? 'pos' : 'neg', 'Γ') +
+      kpi('DEX total', ult ? cpt(ult.c.dex) : cpt(t.dex), ult ? '<span class="n">Δ: ' + cpt(ult.c.dDex) + '</span>' : '', 'Delta somado das opções em aberto dos vencimentos da matriz, em ' + MC().moeda + '.', (ult ? ult.c.dex : t.dex) >= 0 ? 'pos' : 'neg', 'Δ');
     var vt = st.dados.vencs.length > 1 ? 'próximos ' + st.dados.vencs.length + ' vencimentos' : 'venc. ' + dataBR(st.dados.vencs[0]);
     nv.innerHTML = '<span class="mo-nv-t">Níveis · ' + vt + '</span>' +
       nivel('Regime', R.regime === 'positivo' ? 'Gama +' : 'Gama −', 'GEX positivo: mercado amortecido. Negativo: movimentos acelerados.', R.regime === 'positivo' ? 'pos' : 'neg') +
@@ -24500,7 +24518,7 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
     return '<div class="mo-bar"><span class="mo-reg" data-r="' + R.regime + '">Gama ' + R.regime + '</span><span class="mo-sinal" data-k="' + Z.sinal.tipo + '">' + esc(Z.sinal.texto) + '</span>' +
       '<button type="button" class="mo-bt mo-ver" data-a="ver">Ver as regiões no gráfico ↗</button></div>';
   }
-  function diasAte(v) { return v ? Math.max(0, (Date.parse(v + 'T20:00:00Z') - Date.now()) / 864e5) : null; }
+  function diasAte(v) { return v ? Math.max(0, (Date.parse(v + fimZ()) - Date.now()) / 864e5) : null; }
   function leitura(R) {
     var S = R.spot, p = [];
     p.push('<b>' + esc(st.ativo) + ' em ' + num(S) + '</b>, regime de gama <b>' + R.regime + '</b>' +
@@ -24582,11 +24600,11 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
       return pr.then(function () {
         var at = it[0], ln = { ativo: at, peso: it[1] };
         linhas.push(ln);
-        return pede({ acao: 'vencimentos', ativo: at }).then(function (r) {
+        return pede({ acao: 'vencimentos', ativo: at }, 'opcoes').then(function (r) {
           /* próximos 4 vencimentos juntos: semanais têm pouco contrato em aberto, o mensal domina */
           var v = (r.vencimentos || []).filter(function (d) { return Date.parse(d + 'T20:00:00Z') > Date.now(); }).slice(0, 4);
           if (!v.length) { throw { erro: 'sem opções listadas' }; }
-          return pede({ acao: 'mapa', ativo: at, vencs: v });
+          return pede({ acao: 'mapa', ativo: at, vencs: v }, 'opcoes');
         }).then(function (d) {
           if (!(d.spot > 0)) { throw { erro: 'sem preço' }; }
           var R = M.calcula({ spot: d.spot, series: d.series, ref: M.refFech(d) }, { passos: 60 });
@@ -24685,6 +24703,8 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
   function tagVenc(v, mensais) {
     var d = new Date(v + 'T12:00:00Z'), sem = Math.ceil(d.getUTCDate() / 7), sexta = d.getUTCDay() === 5;
     if (sexta && sem === 3) { return { m: true, t: 'M' + (mensais.indexOf(v) + 1) }; }
+    /* EUA: SPY, QQQ e SPX vencem todo dia útil; fora da sexta mostra o dia da semana */
+    if (!sexta && st.mercado === 'us') { return { m: false, t: ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'][d.getUTCDay()] }; }
     return { m: false, t: 'W' + sem };
   }
   function matriz() {
@@ -25011,7 +25031,7 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
   function automatica(R) {
     var I = global.MXOpcoesIndicador;
     if (!I) { return ''; }
-    var dias = st.dados && st.dados.vencs && st.dados.vencs[0] ? Math.max(0, (Date.parse(st.dados.vencs[0] + 'T20:00:00Z') - Date.now()) / 864e5) : null;
+    var dias = st.dados && st.dados.vencs && st.dados.vencs[0] ? Math.max(0, (Date.parse(st.dados.vencs[0] + fimZ()) - Date.now()) / 864e5) : null;
     var Z = I.zonas(R, { dias: dias });
     var zs = Z.zonas.slice().sort(function (a, b) { return b.nivel - a.nivel; });
     return '<div class="mo-auto"><div class="mo-auto-top"><b>Leitura automática</b><span class="mo-sinal" data-k="' + Z.sinal.tipo + '">' + esc(Z.sinal.texto) + '</span>' +
@@ -25067,17 +25087,47 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
   }
 
   /* ---------- abrir / fechar ---------- */
-  function abre(ativo, aba) {
+  /* troca de mercado (B3 ⇄ EUA): limpa os dados, refaz a lista de ativos, o relógio e os rótulos */
+  function trocaMercado(m) {
+    if (!MERCADOS[m]) { m = 'b3'; }
+    var mudou = st.mercado !== m;
+    if (mudou) { salva(); }
+    st.mercado = m;
+    if (mudou) {
+      st.ativo = m === 'us' ? (st.ativoUS || MERCADOS.us.padrao) : (st.ativoB3 || MERCADOS.b3.padrao);
+      st.dados = st.todas = st.R = st.MX = st.apd = st.fotos = st.hist = null; st.vencs = []; st.mes = ''; st.escolha = 'todos'; st.ivr = null; st.erro = '';
+    }
+    var C = MC();
+    root.setAttribute('data-merc', m);
+    root.setAttribute('aria-label', C.nome);
+    q('.mo-mg-merc').textContent = C.nome;
+    q('[data-h="mlbl"]').textContent = '(' + C.rel + ')';
+    q('.mo-rl-m').title = C.relT;
+    var s = q('select[data-k="ativo"]');
+    s.innerHTML = C.ativos.map(function (a) { return '<option>' + a + '</option>'; }).join('') + '<option value="*">Outro…</option>';
+    if (m === 'us' && st.aba === 'termo') { st.aba = 'matriz'; }
+    marcaMenu();
+  }
+  function marcaMenu() {
+    Array.prototype.forEach.call(doc.querySelectorAll('.nv-mo[data-merc]'), function (b) {
+      var on = root && !root.hidden && b.getAttribute('data-merc') === st.mercado;
+      if (on) { b.setAttribute('aria-current', 'true'); } else { b.removeAttribute('aria-current'); }
+    });
+  }
+  function abre(ativo, aba, mercado) {
     if (!global.MXOpcoesMotor) { return; }
     if (!root) { monta(); }
+    if (!mercado) { mercado = ativo && MERCADOS.us.ativos.indexOf(String(ativo).toUpperCase()) >= 0 ? 'us' : (ativo ? 'b3' : st.mercado); }
+    trocaMercado(mercado);
     if (aba) { st.aba = aba; }
+    if (mercado === 'us' && st.aba === 'termo') { st.aba = 'matriz'; }
     if (ativo) { st.ativo = String(ativo).toUpperCase(); }
     var s = q('select[data-k="ativo"]');
-    if (ATIVOS.indexOf(st.ativo) < 0) { var op = doc.createElement('option'); op.textContent = st.ativo; s.insertBefore(op, s.lastChild); }
+    if (MC().ativos.indexOf(st.ativo) < 0) { var op = doc.createElement('option'); op.textContent = st.ativo; s.insertBefore(op, s.lastChild); }
     s.value = st.ativo;
     root.hidden = false;
     doc.documentElement.classList.add('mo-aberto');
-    pintaAbas();
+    pintaAbas(); marcaMenu(); status();
     if (!st.dados || st.dados.ativo !== st.ativo) { carregaVencs(); } else { recalcula(); }
     clearInterval(fioSpot); fioSpot = setInterval(atualizaSpot, 20000);
     clearInterval(fioRel); fioRel = setInterval(relogios, 1000); relogios();
@@ -25087,6 +25137,7 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
     if (!root) { return; }
     root.hidden = true; escondeCard();
     doc.documentElement.classList.remove('mo-aberto');
+    marcaMenu();
     clearInterval(fioSpot); clearInterval(fioMapa); clearInterval(fioRel);
   }
 
@@ -25094,12 +25145,14 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
   function entradas() {
     var nav = doc.querySelector('.nav'), feito = false;
     if (nav && !nav.querySelector('.nv-mo')) {
-      var b = doc.createElement('button');
-      b.type = 'button'; b.className = 'nv-mo';
-      b.innerHTML = '<i class="nv-i">Γ</i>Mapa de Opções';
-      var ref = nav.querySelectorAll('.nv-vip'), ult = ref[ref.length - 1];
-      if (ult) { ult.parentNode.insertBefore(b, ult.nextSibling); } else { nav.appendChild(b); }
-      b.addEventListener('click', function () { var bk = doc.querySelector('.nav-bk'); if (bk) { bk.click(); } abre(); });
+      var ref = nav.querySelectorAll('.nv-vip'), ult = ref[ref.length - 1], antes = ult ? ult.nextSibling : null;
+      [['b3', 'Γ', 'Opções B3'], ['us', '$', 'Opções US']].forEach(function (it) {
+        var b = doc.createElement('button');
+        b.type = 'button'; b.className = 'nv-mo nv-mo-' + it[0]; b.setAttribute('data-merc', it[0]);
+        b.innerHTML = '<i class="nv-i">' + it[1] + '</i>' + it[2];
+        if (ult) { ult.parentNode.insertBefore(b, antes); } else { nav.appendChild(b); }
+        b.addEventListener('click', function () { var bk = doc.querySelector('.nav-bk'); if (bk) { bk.click(); } abre(undefined, undefined, it[0]); });
+      });
       feito = true;
     }
     var rr = doc.querySelector('.rrail');
@@ -25108,14 +25161,14 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
       r.type = 'button'; r.className = 'rr-mo'; r.title = 'Mapa de Opções (GEX/DEX)'; r.setAttribute('aria-label', 'Mapa de Opções');
       r.textContent = 'Γ';
       rr.appendChild(r);
-      r.addEventListener('click', function () { abre(); });
+      r.addEventListener('click', function () { abre(undefined, undefined, 'b3'); });
       feito = true;
     }
     return feito;
   }
   var tent = 0, fio = setInterval(function () { entradas(); if (++tent > 40 || (doc.querySelector('.nv-mo') && doc.querySelector('.rr-mo'))) { clearInterval(fio); } }, 500);
 
-  global.MXMapaOpcoes = { abre: abre, fecha: fecha, estado: function () { return st; }, recalcula: recalcula, pede: pede };
+  global.MXMapaOpcoes = { mercados: MERCADOS, abre: abre, fecha: fecha, estado: function () { return st; }, recalcula: recalcula, pede: pede };
 })(window);
 </script>
 <script>/* n34 — Indicador "MX Opções" no gráfico.
