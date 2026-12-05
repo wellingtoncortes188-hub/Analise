@@ -4014,6 +4014,11 @@ html.mo-aberto{overflow:hidden}
 .tm-v[data-l="alta"]{background:rgba(34,197,94,.14);color:#6ee7a0}.tm-v[data-l="baixa"]{background:rgba(239,68,68,.14);color:#ff8a8a}
 .tm-tb .mo-bt{height:26px;font-size:11px}
 .tm-tb th{text-align:left}
+/* vencimento com menos de 1% do OI: apagado, numeros pouco confiaveis */
+.mo-mx tbody tr.fraca td:not(.sx){opacity:.38}
+.mo-mx tbody tr.fraca:hover td:not(.sx){opacity:.75}
+.mo-mx tbody tr.fraca td.sx b{opacity:.6}
+.mo-mx .mx-fr{display:block;font-style:normal;font-size:9px;letter-spacing:.02em;color:#c9a227;opacity:.85;margin-top:2px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -14497,16 +14502,22 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     });
     place();
   }
+  /* titulo da aba: preco e nome sempre do mesmo ativo (o preco antigo some ao trocar de ativo) */
+  var tituloLbl = '', tituloTxt = '';
+  function titulo() {
+    var t = (lastPx ? lastPx.toLocaleString('pt-BR', { minimumFractionDigits: lastPx >= 1000 ? 0 : 2, maximumFractionDigits: lastPx >= 1 ? 2 : 8 }) + ' ' : '') + (tituloLbl || '') + ' | MX360°';
+    if (t !== tituloTxt) { tituloTxt = t; document.title = t; }
+  }
   global.MXShell = {
     init: init,
     quote: function (label, tf, pct, sym) {
       if (!tab) { return; }
       $('stSym').textContent = label; $('stTf').textContent = ({ '1d': '1D', '1w': '1S', '1mo': '1M', '3mo': '3M' })[tf] || tf;
       var c = $('stChg'); c.textContent = pct == null ? '—' : (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%'; c.setAttribute('data-dir', pct > 0 ? 'up' : pct < 0 ? 'down' : 'flat');
-      document.title = (lastPx ? lastPx.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) + ' ' : '') + label + ' | MX360°';
+      tituloLbl = label; titulo();
     },
-    price: function (p) { lastPx = p; },
-    reset: function () { pend = { tp: null, sl: null }; },
+    price: function (p) { lastPx = p; titulo(); },
+    reset: function () { pend = { tp: null, sl: null }; lastPx = 0; },
     toast: toast
   };
 })(window);
@@ -24430,12 +24441,12 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
     var R = st.R, k = q('.mo-kpis'), l = q('.mo-leitura'), nv = q('.mo-niveis');
     if (!R) { k.innerHTML = ''; nv.innerHTML = ''; l.innerHTML = st.carregando ? '<p class="mo-carr"><i></i>Buscando as opções dos próximos vencimentos e calculando as gregas…</p>' : ''; desenhaPainel(); return; }
     var S = R.spot, t = R.totais, X = st.MX, ult = X && X.linhas.length ? X.linhas[X.linhas.length - 1] : null, pri = X && X.linhas[0];
-    var ivMed = X ? X.ivMedia : null;
+    var ivMed = X ? X.ivMedia : null, pr = X && X.principal, skP = X ? (X.skewPond != null ? X.skewPond : (pri && pri.skew)) : null;
     k.innerHTML =
       kpi('Preço', num(S), st.dados.spotAnterior ? '<span class="' + (S >= st.dados.spotAnterior ? 'p' : 'n') + '">' + (S >= st.dados.spotAnterior ? '+' : '') + num(S - st.dados.spotAnterior) + ' ' + (S >= st.dados.spotAnterior ? '+' : '') + pct(S / st.dados.spotAnterior - 1, 2) + '</span>' : '', 'Preço do ativo usado em todas as contas (atualiza a cada 20 s).', null, '$') +
       kpi('IVR', st.ivr != null ? String(Math.round(st.ivr)) : '—', st.ivr != null ? 'posição da IV na faixa guardada' : 'histórico em formação', 'IV Rank: onde a IV de hoje está entre a menor e a maior IV guardadas pelo servidor (0 = mínima, 100 = máxima).', 'cy', '▥') +
-      kpi('IVX médio', ivMed != null ? num(ivMed * 100, 1) : '—', pri && pri.iv ? 'próximo venc.: ' + num(pri.iv * 100, 1) : '', 'Média da volatilidade implícita no dinheiro dos vencimentos da matriz.', 'or', '⟋') +
-      kpi('Assimetria C/P', pri && pri.skew != null ? (pri.skew >= 0 ? '+' : '') + pct(pri.skew, 0) : '—', 'Preços', 'IV da call 5% acima ÷ IV da put 5% abaixo − 1. Negativo: o mercado paga mais por proteção.', pri && pri.skew < 0 ? 'neg' : 'pos', '⇄') +
+      kpi('IVX médio', ivMed != null ? num(ivMed * 100, 1) : '—', pr && pr.iv ? 'venc. principal ' + dataBR(pr.v) + ': ' + num(pr.iv * 100, 1) : '', 'Volatilidade implícita no dinheiro, média dos vencimentos ponderada pelos contratos em aberto (o vencimento com mais OI pesa mais).', 'or', '⟋') +
+      kpi('Assimetria C/P', skP != null ? (skP >= 0 ? '+' : '') + pct(skP, 0) : '—', pr && pr.skew != null ? 'venc. principal ' + dataBR(pr.v) + ': ' + (pr.skew >= 0 ? '+' : '') + pct(pr.skew, 0) : 'ponderada pelo OI', 'IV da call 5% acima ÷ IV da put 5% abaixo − 1, média ponderada pelos contratos em aberto. Negativo: o mercado paga mais por proteção.', skP != null && skP < 0 ? 'neg' : 'pos', '⇄') +
       kpi('GEX total', ult ? cpt(ult.c.gex) : cpt(t.gex), ult ? '<span class="n">Δ: ' + cpt(ult.c.dGex) + '</span>' : '', 'GEX somado dos vencimentos da matriz: R$ que os market makers compram/vendem a cada 1% de movimento.', (ult ? ult.c.gex : t.gex) >= 0 ? 'pos' : 'neg', 'Γ') +
       kpi('DEX total', ult ? cpt(ult.c.dex) : cpt(t.dex), ult ? '<span class="n">Δ: ' + cpt(ult.c.dDex) + '</span>' : '', 'Delta somado das opções em aberto dos vencimentos da matriz, em R$.', (ult ? ult.c.dex : t.dex) >= 0 ? 'pos' : 'neg', 'Δ');
     var vt = st.dados.vencs.length > 1 ? 'próximos ' + st.dados.vencs.length + ' vencimentos' : 'venc. ' + dataBR(st.dados.vencs[0]);
@@ -24650,7 +24661,7 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
   function matriz() {
     var T = st.todas; if (!T || !T.series.length) { return null; }
     M = M || global.MXOpcoesMotor;
-    var S = st.dados.spot, vs = T.vencs.slice().sort(), oiTot = 0, ivs = [], ref = M.refFech(T);
+    var S = st.dados.spot, vs = T.vencs.slice().sort(), oiTot = 0, ivs = [], ref = M.refFech(T), pond = { iv: 0, ivW: 0, sk: 0, skW: 0 };
     T.series.forEach(function (x) { oiTot += x.oi || 0; });
     var linhas = vs.map(function (v) {
       var iso = T.series.filter(function (x) { return x.venc === v; }), cum = T.series.filter(function (x) { return x.venc <= v; });
@@ -24659,9 +24670,14 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
       var oi = 0; iso.forEach(function (x) { oi += x.oi || 0; });
       var mov = Ri.movimento > 0 ? Ri.movimento : null;
       if (Ri.ivAtm > 0) { ivs.push(Ri.ivAtm); }
+      var sk = skewDe(Ri);
+      /* IVX e assimetria do topo: media ponderada pelo OI (vencimento sem contrato quase nao pesa) */
+      if (oi > 0 && Ri.ivAtm > 0) { pond.iv += Ri.ivAtm * oi; pond.ivW += oi; }
+      if (oi > 0 && sk != null) { pond.sk += sk * oi; pond.skW += oi; }
       var nc = niveisDe(Rc);
       return {
-        v: v, dte: Math.round(diasAte(v)), iv: Ri.ivAtm, mov: mov, skew: skewDe(Ri), d20: delta20(Ri),
+        v: v, dte: Math.round(diasAte(v)), iv: Ri.ivAtm, mov: mov, skew: sk, d20: delta20(Ri),
+        fraca: oiTot > 0 && oi / oiTot < 0.01,
         c: { gex: Rc.totais.gex, dGex: Rc.totais.dGex, dex: Rc.totais.dex, dDex: Rc.totais.dDex, regime: Rc.regime, pi: nc.pi, hvl: nc.hvl, c1: nc.c1 },
         i: { oiPct: oiTot ? oi / oiTot : null, gex: Ri.totais.gex, dGex: Ri.totais.dGex, dex: Ri.totais.dex, dDex: Ri.totais.dDex, regime: Ri.regime }
       };
@@ -24672,7 +24688,11 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
     });
     var mens = linhas.map(function (l) { return l.v; }).filter(function (v) { var d = new Date(v + 'T12:00:00Z'); return d.getUTCDay() === 5 && Math.ceil(d.getUTCDate() / 7) === 3; });
     linhas.forEach(function (l) { l.tag = tagVenc(l.v, mens); });
-    return { spot: S, linhas: linhas, max: mx, ivMedia: ivs.length ? ivs.reduce(function (a, b) { return a + b; }, 0) / ivs.length : null };
+    var princ = null;
+    linhas.forEach(function (l) { if (l.i.oiPct != null && (!princ || l.i.oiPct > princ.i.oiPct)) { princ = l; } });
+    return { spot: S, linhas: linhas, max: mx, principal: princ,
+      ivMedia: pond.ivW ? pond.iv / pond.ivW : (ivs.length ? ivs.reduce(function (a, b) { return a + b; }, 0) / ivs.length : null),
+      skewPond: pond.skW ? pond.sk / pond.skW : null };
   }
   function barra(v, max, txt) {
     var w = Math.min(100, Math.abs(v || 0) / max * 100);
@@ -24690,8 +24710,9 @@ window.MXLogosMapa = {"0G":"image/admin_mgs_image_upload/20250921/137e9686-843c-
       '<th class="gi">OI%</th><th>NetGEX</th><th>ΔGEX</th><th>DEX</th><th>ΔDEX</th><th>Perfil</th></tr></thead><tbody>';
     X.linhas.forEach(function (l) {
       var sel = st.dados.vencs.length === 1 && st.dados.vencs[0] === l.v;
-      h += '<tr data-v="' + l.v + '"' + (sel ? ' class="sel"' : '') + '>' +
-        '<td class="sx"><b>' + dataBR(l.v) + '<sup>\'' + l.v.slice(2, 4) + '</sup></b><small>' + l.dte + 'd</small>' + (l.tag ? (l.tag.m ? '<em class="m">★</em>' : '') + '<em' + (l.tag.m ? ' class="m"' : '') + '>' + l.tag.t + '</em>' : '') + '</td>' +
+      var cls = (sel ? 'sel' : '') + (l.fraca ? ' fraca' : '');
+      h += '<tr data-v="' + l.v + '"' + (cls ? ' class="' + cls.trim() + '"' : '') + (l.fraca ? ' title="Pouca liquidez: menos de 1% dos contratos em aberto. IVX e assimetria deste vencimento podem estar distorcidos."' : '') + '>' +
+        '<td class="sx"><b>' + dataBR(l.v) + '<sup>\'' + l.v.slice(2, 4) + '</sup></b><small>' + l.dte + 'd</small>' + (l.tag ? (l.tag.m ? '<em class="m">★</em>' : '') + '<em' + (l.tag.m ? ' class="m"' : '') + '>' + l.tag.t + '</em>' : '') + (l.fraca ? '<i class="mx-fr">pouca liquidez</i>' : '') + '</td>' +
         '<td class="mx-iv">' + (l.iv ? num(l.iv * 100, 1) : '—') + '</td>' +
         '<td class="mx-em">' + (l.mov ? '±' + pct(l.mov / S, 2) + ' <small>(±' + num(l.mov) + ')</small>' : '—') + '</td>' +
         '<td class="mx-fx">' + (l.d20 && l.d20.p && l.d20.c ? num(l.d20.p) + ' –<br>' + num(l.d20.c) : (l.mov ? num(S - l.mov) + ' –<br>' + num(S + l.mov) : '—')) + '</td>' +
